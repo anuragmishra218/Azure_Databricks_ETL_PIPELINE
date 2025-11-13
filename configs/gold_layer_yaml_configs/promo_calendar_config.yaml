@@ -1,0 +1,76 @@
+target_type: "dim"
+scd_2_applicable: false
+
+sources:
+  promo_calendar: "silver: delta_tables/amf_promo_calendar/"
+  dim_product: "gold: dimensions/dim_product/"
+  dim_sku_group: "gold: dimensions/dim_skugroup/"
+
+transformation:
+  steps:
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("fiscalweek", "FiscalWeek")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("weekstartdate", "WeekStartDate")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("weekenddate", "WeekEndDate")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("itemcode", "ItemCode")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("descriptionenglish", "DescriptionEnglish")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("majorcategory", "MajorCategory")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("minorcategory", "MinorCategory")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("discount", "Discount")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("retailer", "Retailer")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("retailerforecastedsalesqty", "RetailerForecastedSalesQTY")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("branch", "Branch")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("branchforecastedsalesqty", "BranchForecastedSalesQTY")'
+    - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("created_on", "Created_On")'
+    - 'df["joined_1"] = df["promo_calendar"].join(df["dim_product"].select("SKUGroupId", "SKUCode"), F.upper(F.trim(F.col("ItemCode"))) == F.upper(F.trim(F.col("SKUCode"))), "left")'
+    - 'df["joined_2"] = df["joined_1"].join(df["dim_sku_group"], on="SKUGroupId", how="left")'
+    - |
+      df["final"] = df["joined_2"].select(
+          "FiscalWeek",
+          "WeekStartDate",
+          "WeekEndDate",
+          "ItemCode",
+          "SKUGroupId",
+          "SKUGroup",
+          "DescriptionEnglish",
+          "MajorCategory",
+          "MinorCategory",
+          "Discount",
+          "Retailer",
+          "RetailerForecastedSalesQTY",
+          "Branch",
+          "BranchForecastedSalesQTY"
+      )
+    - 'df["final"] = df["final"].dropDuplicates(["FiscalWeek", "WeekStartDate", "WeekEndDate", "ItemCode", "SKUGroupId", "SKUGroup", "Retailer", "MajorCategory", "MinorCategory", "Branch", "DescriptionEnglish"])'
+
+  final_result_dataframe: "final"
+
+incremental_column: "created_on"
+id_column: "PromoCalendarId"
+
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - "RetailerForecastedSalesQTY"
+    - "Discount"
+    - "BranchForecastedSalesQTY"
+
+gold_layer_output:
+  path: "dimensions/amf_promo_calendar"
+  mode: "append"
+
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimPromoCalendar"
+
+primary_keys:
+  - "FiscalWeek"
+  - "WeekStartDate"
+  - "WeekEndDate"
+  - "ItemCode"
+  - "SKUGroupId"
+  - "SKUGroup"
+  - "Retailer"
+  - "MajorCategory"
+  - "MinorCategory"
+  - "Branch"
+  - "DescriptionEnglish"

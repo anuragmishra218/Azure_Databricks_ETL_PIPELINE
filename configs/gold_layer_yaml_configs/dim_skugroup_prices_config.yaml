@@ -1,0 +1,30 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  fact_sales_monthly: "gold: facts/fact_sales_monthly/"
+transformation:
+  steps:
+    - 'df["base"] = df["fact_sales_monthly"]'
+    - 'df["base"] = df["base"].withColumn("AnchorMonthStart", F.when(F.current_date() == F.last_day(F.current_date()), F.trunc(F.current_date(), "MM")).otherwise(F.add_months(F.trunc(F.current_date(), "MM"), -1)))'
+    - 'df["base"] = df["base"].withColumn("MinMonthStart", F.add_months(F.col("AnchorMonthStart"), -11))'
+    - 'df["filtered"] = df["base"].filter((F.col("SKUGroupId").isNotNull()) & (F.col("FirstDateOfMonth") >= F.col("MinMonthStart")) & (F.col("FirstDateOfMonth") <= F.col("AnchorMonthStart")))'
+    - 'df["agg"] = df["filtered"].groupBy("SKUGroupId").agg(F.sum("SalesAmountMonth").alias("TotalSalesAmount"), F.sum("SalesWgtMonth").alias("TotalSalesWgt"))'
+    - 'df["agg"] = df["agg"].withColumn("SalesPerWeight", F.when(F.col("TotalSalesWgt") != 0, F.col("TotalSalesAmount") / F.col("TotalSalesWgt")).otherwise(F.lit(None)))'
+    - 'df["agg"] = df["agg"].withColumn("CreatedOn", F.current_timestamp())'
+    - 'df["final"] = df["agg"].select("SKUGroupId","SalesPerWeight","CreatedOn")'
+
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "SKUGroupPricesId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - SalesPerWeight
+gold_layer_output:
+  path: "dimensions/dim_skugroup_prices/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimSKUGroupPrices"
+primary_keys:
+  - SKUGroupId

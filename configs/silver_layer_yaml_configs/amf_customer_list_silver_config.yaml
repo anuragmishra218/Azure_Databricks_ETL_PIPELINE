@@ -1,0 +1,48 @@
+input:
+  path: "outbound/delta_tables/amf_customer_list"
+output:
+  path: "delta_tables/amf_customer_list"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  cust_account_id: double
+  customer_number: double
+  org_id: double
+  org_name: string
+  classified: string
+  meaning: string
+  party_id: double
+  party_site_id: double
+  party_site_number: double
+  site_use_id: double
+  site_use: string
+  customerbillto: string
+  cust_status: string
+  site_status: string
+  country: string
+  lgt_latitude: double
+  lgt_longitude: double
+  last_update_date: timestamp
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('cust_account_id', F.col('cust_account_id').cast('int'))"
+  - "df = df.withColumn('customer_number', F.col('customer_number').cast('int'))"
+  - "df = df.withColumn('org_id', F.col('org_id').cast('int'))"
+  - "df = df.withColumn('party_id', F.col('party_id').cast('int'))"
+  - "df = df.withColumn('party_site_id', F.col('party_site_id').cast('int'))"
+  - "df = df.withColumn('party_site_number', F.col('party_site_number').cast('int'))"
+  - "df = df.withColumn('site_use_id', F.col('site_use_id').cast('int'))"
+  - "df = df.withColumn('lgt_latitude', F.col('lgt_latitude').cast('double'))"
+  - "df = df.withColumn('lgt_longitude', F.col('lgt_longitude').cast('double'))"
+  - "df = df.withColumn('last_update_datetime', F.col('last_update_date'))"
+  - "df = df.withColumn('last_update_date', F.to_date('last_update_date'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - cust_account_id
+    - customer_number
+    - created_on
+    - site_use_id
+
+
+

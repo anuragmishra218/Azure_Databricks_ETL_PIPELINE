@@ -1,0 +1,32 @@
+input:
+  path: "outbound/delta_tables/amf_skusegmentation/"
+output:
+  path: "delta_tables/amf_skusegmentation"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  sku: string
+  subid: string
+  category: string
+  subcategory: string
+  salescontribution: double
+  totalsales: double
+  totalvolume: double
+  stddev: double
+  averagedemand: double
+  cov: double
+  abc: string
+  xyz: string
+  abcxyz: string
+  datapoints: string
+  insales: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.to_timestamp('created_on'))"
+  - "df = df.na.replace('null', None, subset=['datapoints'])"
+  - "df = df.withColumn('datapoints', F.col('datapoints').cast('int'))"
+dq_checks:
+  not_null:
+    - sku
+    - created_on
+    - subid

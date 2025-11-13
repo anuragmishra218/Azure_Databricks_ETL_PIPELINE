@@ -1,0 +1,3 @@
+sources:
+  weather_forecast:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_weather_forecast_silver_config.yaml"

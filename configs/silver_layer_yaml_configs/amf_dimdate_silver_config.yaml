@@ -1,0 +1,39 @@
+input:
+  path: "outbound/delta_tables/amf_dimdate"
+output:
+  path: "delta_tables/amf_dimdate"
+  mode: "overwrite"
+incremental_column: "created_on"
+schema:
+  date: string
+  dayofweek: int
+  dayname: string
+  isoweek: int
+  isoyear: int
+  monthnumber: int
+  monthname: string
+  quarter: int
+  year: int
+  ksaweeknumber: int
+  ksaweekyear: int
+  ksaweekstartdate: string
+  isksaweekend: string
+  isksabusinessday: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('date', F.to_date(F.col('date'), 'dd-MM-yyyy'))"
+  - "df = df.withColumn('ksaweekstartdate', F.to_date(F.col('ksaweekstartdate'), 'dd-MM-yyyy'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+  - "df = df.dropDuplicates(['date'])"
+
+dq_checks:
+  not_null:
+    - date
+    - dayofweek
+    - monthnumber
+    - year
+    - ksaweekstartdate
+    - created_on
+
+
+

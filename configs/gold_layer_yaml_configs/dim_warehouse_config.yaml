@@ -1,0 +1,43 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  warehouse_silver: "silver: delta_tables/amf_branches/"
+transformation:
+  steps:
+    - 'df["final"] = df["warehouse_silver"].withColumn("WarehouseType", F.lit(None).cast("string"))'
+    - 'df["final"] = df["final"].withColumn("CapacityUnit", F.lit("Tonnes"))'
+    - 'df["final"] = df["final"].withColumn("created_on", F.current_date())'
+    - 'df["final"] = df["final"].select(
+          F.col("warehousecode").alias("WarehouseCode"),
+          F.col("warehousename").alias("WarehouseName"),
+          F.col("warehouseorg").alias("WarehouseOrg"),
+          F.col("capacityfrozen").cast("decimal(12,4)").alias("CapacityFrozen"),
+          F.col("capacitychilled").cast("decimal(12,4)").alias("CapacityChilled"),
+          F.col("capacitydry").cast("decimal(12,4)").alias("CapacityDry"),
+          F.col("capacitychilledmeat").cast("decimal(12,4)").alias("CapacityChilledMeat"),
+          F.col("capacityunit").alias("CapacityUnit"),
+          F.col("created_on").alias("CreatedOn"),
+      )'
+    - 'df["final"] = df["final"].withColumn("Region", F.col("WarehouseName"))'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "WarehouseId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - WarehouseName
+    - WarehouseOrg
+    - CapacityFrozen
+    - CapacityChilled
+    - CapacityDry
+    - CapacityChilledMeat
+    - CapacityUnit
+    - Region
+gold_layer_output:
+  path: "dimensions/dim_warehouse/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimWarehouse"
+primary_keys:
+  - WarehouseCode

@@ -1,0 +1,48 @@
+target_type: "dim"
+scd_2_applicable: False
+sources:
+  custlookup: "silver: delta_tables/amf_cust_lookup/"
+transformation:
+  steps:
+    - 'df["final"] = df["custlookup"].select("description").distinct()'
+    - 'df["final"] = df["final"].withColumn("ChannelGroup", 
+    
+    F.when(F.col("Description").startswith("Food Service"), "FS")
+    .when(F.col("Description").startswith("Distribution - 3 Pre-seller"), "CashV")
+    .when(F.col("Description").startswith("Distribution - 3"), "CashV")
+    .when(F.col("Description").startswith("Group 3"), "CashV")
+    .when(F.col("Description").startswith("Group 11"), "CashV")
+    .when(F.col("Description").startswith("Distribution - 7"), "DRD")
+    .when(F.col("Description").startswith("Group 7"), "DRD")
+    .when(F.col("Description").startswith("Group 10"), "DRD")
+    .when(F.col("Description").startswith("Distribution"), "DRD")
+    .when(F.col("Description").startswith("DRD"), "DRD")
+    .when(F.col("Description").startswith("Mini"), "MiniM")
+    .when(F.col("Description").startswith("Super"), "SM")
+    .when(F.col("Description").startswith("Wholesales"), "WS")
+    .when(F.col("Description").startswith("Cash Sales"), "WS")
+    .when(F.col("Description").startswith("Sister Company"), "SisterCompany")
+    .otherwise("TBD")
+    
+    )'
+    - 'df["final"] = df["final"].dropDuplicates(["ChannelGroup"])'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+    - 'df["final"] = df["final"].select(F.col("ChannelGroup"),F.col("CreatedOn"))'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "ChannelGroupId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - ChannelGroup
+gold_layer_output:
+  path: "dimensions/dim_channelgroup/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimChannelGroup"
+primary_keys:
+  - ChannelGroup
+
+
+

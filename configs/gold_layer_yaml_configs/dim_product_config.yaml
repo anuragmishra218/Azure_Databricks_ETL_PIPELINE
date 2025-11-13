@@ -1,0 +1,82 @@
+target_type: "dim"
+scd_2_applicable: True
+sources:
+  item_master: "silver: delta_tables/amf_itemmaster_oracle/"
+  skucategorization: "silver: delta_tables/amf_skucategorization/"
+  sku_subid_mapping: "silver: delta_tables/amf_sku_subid_mapping/"
+  dim_sku_group: "gold: dimensions/dim_skugroup/"
+transformation:
+  steps:
+    - 'df["item_master"] = df["item_master"].dropDuplicates(["item_number"])'
+    - 'df["sku_subid_mapping"] = df["sku_subid_mapping"].dropDuplicates(["sub_id","item_code"])'
+    - 'df["joined_1"] = df["item_master"].alias("item").join(
+      df["sku_subid_mapping"].alias("skumap"),
+      F.upper(F.trim(F.col("item.item_number"))) == F.upper(F.trim(F.col("skumap.item_code"))),
+      "left")'
+    - 'df["joined_1"] = df["joined_1"].join(df["skucategorization"].alias("skucat"),F.col("item_number") == F.col("skucat.sku"),"left")'
+    - 'df["joined_1"] = df["joined_1"].withColumn("subcate2", F.trim(F.split(F.col("subcate2"), "/").getItem(0)))'
+    - 'df["final"] = df["joined_1"].join( df["dim_sku_group"],df["joined_1"]["sub_id"] == df["dim_sku_group"]["SKUGroup"],  "left")'
+    -  'df["final"] = df["final"].select(
+        F.col("item_number").alias("SKUCode"),
+        F.col("SKUGroupId").alias("SKUGroupId"),
+        F.col("inventory_item_id").alias("InventoryItemId"),
+        F.col("skucat.description").alias("Description"),
+        F.col("brand1").alias("Brand"),
+        F.col("brand2").alias("BrandAlt"),
+        F.col("brclass").alias("BrandClass"),
+        F.col("category").alias("MainCategory"),
+        F.col("maincate2").alias("MainCategory2"),
+        F.col("productline").alias("SubCategory"),
+        F.col("subcate2").alias("SubCategory2"),
+        F.col("cs_cat2").alias("CS_Category2"),
+        F.col("cs_cat3").alias("CS_Category3"),
+        F.col("cs_cat4").alias("CS_Category4"),
+        F.col("nation").alias("OriginCountry"),
+        F.col("type").alias("TemperatureType"),
+        F.col("primary_uom").alias("PrimaryUOM"),
+        F.col("secondary_uom").alias("SecondaryUOM"),
+        F.col("uom3").alias("UOM3"),
+        F.col("producttype").alias("ProductType"),
+        F.col("supplier").alias("Supplier"),
+        F.col("cutformat").alias("CutFormat"),
+        F.col("status_code").alias("IsActive"),
+        F.col("item_type").alias("ItemType")
+    )'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "ProductId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - SKUGroupId
+    - InventoryItemId
+    - Description
+    - Brand
+    - BrandAlt
+    - BrandClass
+    - MainCategory
+    - MainCategory2
+    - SubCategory
+    - SubCategory2
+    - CS_Category2
+    - CS_Category3
+    - CS_Category4
+    - OriginCountry
+    - TemperatureType
+    - PrimaryUOM
+    - SecondaryUOM
+    - UOM3
+    - ProductType
+    - Supplier
+    - CutFormat
+    - IsActive
+    - ItemType
+gold_layer_output:
+  path: "dimensions/dim_product/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimProduct"
+primary_keys:
+  - SKUCode
+  

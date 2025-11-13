@@ -1,0 +1,12 @@
+sources:
+  weather_forecast:
+    source_config:
+      source_type: api
+      latitude: 24.7136
+      longitude: 46.6753
+      defualt_start_date: "2022-01-01"
+      format: weather
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_weather_forecast"
+      

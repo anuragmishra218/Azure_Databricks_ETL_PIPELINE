@@ -1,0 +1,23 @@
+input:
+  path: "outbound/delta_tables/amf_cust_lookup/"
+output:
+  path: "delta_tables/amf_cust_lookup"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  lookup_code: string
+  meaning: string
+  description: string
+  attribute1: string
+  attribute2: string
+  last_update_date: timestamp
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('last_update_datetime', F.col('last_update_date'))"
+  - "df = df.withColumn('last_update_date', F.to_date('last_update_date'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - lookup_code
+    - created_on

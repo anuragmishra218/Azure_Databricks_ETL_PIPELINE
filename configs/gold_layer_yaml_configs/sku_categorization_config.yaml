@@ -1,0 +1,43 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  skucategorization: "silver: delta_tables/amf_skucategorization/"
+transformation:
+  steps:
+    - df["final"] = df["skucategorization"].select(
+      F.col("sku").alias("Sku"),
+      F.col("description").alias("Description"),
+      F.col("category").alias("Category"),
+      F.col("temperature").alias("Temperature"),
+      F.col("productline").alias("ProductLine"),
+      F.col("cutformat").alias("CutFormat"),
+      F.col("countryoforigin").alias("CountryOfOrigin"),
+      F.col("supplier").alias("Supplier"),
+      F.col("brand").alias("Brand"),
+      F.col("producttype").alias("ProductType"),
+      F.col("created_on").alias("CreatedOn"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "SkuCategorizationId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - Sku
+    - Description
+    - Category
+    - Temperature
+    - ProductLine
+    - CutFormat
+    - CountryOfOrigin
+    - Supplier
+    - Brand
+    - ProductType
+    - CreatedOn
+gold_layer_output:
+  path: "dimensions/amf_skucategorization"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "SkuCategorization"
+primary_keys:
+  - "SkuCategorizationId"

@@ -1,0 +1,72 @@
+input:
+  path: "outbound/delta_tables/amf_item_follow_details"
+output:
+  path: "delta_tables/amf_item_follow_details/"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  item_id: double
+  itm_dec: string
+  item_code: string
+  abcclass: string
+  brclass: string
+  maincat: string
+  maincat1: string
+  subcat: string
+  subcat1: string
+  brand: string
+  brand1: string
+  nation: string
+  nation1: string
+  org_id: double
+  branch: string
+  cat_id: double
+  onhand_kg: double
+  aglity_kg: double
+  dam_kg: double
+  phy_kg: double
+  phy_crt: double
+  onsea_kg: double
+  onroad_kg: double
+  yard_kg: double
+  port_kg: double
+  plan_kg: double
+  plan_crt: double
+  onhand_crt: double
+  aglity_crt: double
+  dam_crt: double
+  for_qty: double
+  for_sqty: double
+  onsea_crt: double
+  onroad_crt: double
+  yard_crt: double
+  port_crt: double
+  branch_crt: double
+  branch_kg: double
+  saleqty_crt: double
+  salesqty_kg: double
+  avgqty_crt: double
+  avgqty_kg: double
+  kingdom: double
+  cov_crt: double
+  cov_kg: double
+  cov_for__crt: double
+  cov_for_kg: double
+  last_update_date: timestamp
+  process_flag: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('last_update_datetime', F.col('last_update_date'))"
+  - "df = df.withColumn('last_update_date', F.to_date('last_update_date'))"
+  - "df = df.withColumn('item_id', F.col('item_id').cast('int'))"
+  - "df = df.withColumn('org_id', F.col('org_id').cast('int'))"
+  - "df = df.withColumn('cat_id', F.col('cat_id').cast('int'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+  - "df = df.dropDuplicates(['item_code', 'branch'])"
+dq_checks:
+  not_null:
+    - item_code
+
+
+
+

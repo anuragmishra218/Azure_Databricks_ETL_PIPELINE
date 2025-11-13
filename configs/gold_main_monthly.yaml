@@ -1,0 +1,10 @@
+sources:
+  weather_forecast:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/weather_forecast_config.yaml"
+  sku_group_attribute:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_skugroup_attributes_config.yaml"
+  sku_segmentation_final:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/sku_segmentation_final_config.yaml"
+  
+
+  

@@ -1,0 +1,18 @@
+input:
+  path: "outbound/delta_tables/amf_reasoncodes"
+output:
+  path: "delta_tables/amf_reasoncodes"
+  mode: "overwrite"
+incremental_column: "created_on"
+schema:
+  reasoncode: string
+  reasoncodedescription: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - reasoncode
+    - reasoncodedescription
+    - created_on
+

@@ -1,0 +1,58 @@
+target_type: "dim"
+scd_2_applicable: False
+sources:
+  sku_segmentation: "gold: facts/fact_sales_monthly/"
+transformation:
+  steps:  
+    - 'df["final"] = df["sku_segmentation"].select("FirstDateOfMonth", "SKUGroupId", "WarehouseId", "ChannelGroupId", "SalesWgtMonth", "SalesAmountMonth")'
+    - 'df["final"] = df["final"].withColumn("SKUGroupId", F.col("SKUGroupId").cast(T.IntegerType()))'
+    - 'df["final"] = df["final"].withColumn("WarehouseId", F.col("WarehouseId").cast(T.IntegerType()))'
+    - 'df["final"] = df["final"].withColumn("FirstDateOfMonth", F.to_date("FirstDateOfMonth"))'
+    - 'df["final"] = df["final"].orderBy(["SKUGroupId", "WarehouseId", "ChannelGroupId", "FirstDateOfMonth"])'
+    - 'df["final"] = df["final"].na.drop()'
+    - 'df["this_month_start"] = datetime.today().replace(day=1, hour=0, minute=0, second=0, microsecond=0)'
+    - 'df["start_month"] = df["this_month_start"] - relativedelta(months=12)'
+    - 'df["end_month"] = df["this_month_start"] - relativedelta(months=1)'
+    - 'df["filtered"] = df["final"].filter((F.col("FirstDateOfMonth") >= F.lit(df["start_month"])) & (F.col("FirstDateOfMonth") <= F.lit(df["end_month"])))'
+    - 'df["monthly_sales"] = df["filtered"].groupBy("SKUGroupId", "FirstDateOfMonth").agg(F.sum("SalesWgtMonth").alias("SalesWgtMonth"))'
+    - 'df["xyz_df"] = df["monthly_sales"].groupBy("SKUGroupId").agg(F.mean("SalesWgtMonth").alias("mean_sales"), F.stddev("SalesWgtMonth").alias("std_sales"))'
+    - 'df["xyz_df"] = df["xyz_df"].fillna({"mean_sales": 0, "std_sales": 0})'
+    - 'df["xyz_df"] = df["xyz_df"].withColumn("CoV", F.when(F.col("mean_sales") > 0, F.col("std_sales") / F.col("mean_sales")).otherwise(0))'
+    - 'df["xyz_df"] = df["xyz_df"].withColumn("XYZ_Class", F.when(F.col("mean_sales") == 0, F.lit("Z")).when(F.col("CoV") <= F.lit(0.3), F.lit("X")).when(F.col("CoV") <= F.lit(1.0), F.lit("Y")).otherwise(F.lit("Z")))'
+    - 'df["xyz_df"] = df["xyz_df"].select("SKUGroupId", "mean_sales", "std_sales", "CoV", "XYZ_Class")'
+    - 'df["abc_df"] = df["filtered"].groupBy("SKUGroupId").agg(F.sum("SalesAmountMonth").alias("TotalSales12M"))'
+    - 'df["abc_df"] = df["abc_df"].fillna({"TotalSales12M": 0})'
+    - 'df["total_sales"] = df["abc_df"].agg(F.sum("TotalSales12M").alias("total_sum")).collect()[0]["total_sum"]'
+    - 'df["abc_df"] = df["abc_df"].withColumn("ContributionPct", F.when(F.lit(df["total_sales"]) > 0, (F.col("TotalSales12M") / F.lit(df["total_sales"])) * 100).otherwise(0))'
+    - 'df["window_spec"] = Window.orderBy(F.desc("ContributionPct")).rowsBetween(Window.unboundedPreceding, 0)'
+    - 'df["abc_df"] = df["abc_df"].withColumn("CumSum", F.sum("ContributionPct").over(df["window_spec"]))'
+    - 'df["abc_df"] = df["abc_df"].withColumn("ABC_Class", F.when(F.col("CumSum") <= F.lit(70), F.lit("A")).when(F.col("CumSum") <= F.lit(90), F.lit("B")).otherwise(F.lit("C")))'
+    - 'df["final_df"] = df["xyz_df"].alias("x").join(df["abc_df"].select("SKUGroupId", "TotalSales12M", "ContributionPct", "CumSum", "ABC_Class").alias("a"), on="SKUGroupId", how="left")'
+    - 'df["final_df"] = df["final_df"].withColumn("ABCXYZ", F.concat(F.col("ABC_Class"), F.col("XYZ_Class")))'
+    - 'df["final_df"] = df["final_df"].withColumn("CreatedOn", F.current_timestamp())'
+    - 'df["final_df"] = df["final_df"].select(F.col("SKUGroupId"), F.col("TotalSales12M"), F.col("ContributionPct"), F.col("CumSum"), F.col("mean_sales"), F.col("CoV"), F.col("ABC_Class"), F.col("XYZ_Class"), F.col("ABCXYZ"), F.col("std_sales"), F.col("CreatedOn"))'
+  final_result_dataframe: "final_df"
+id_column: "SkuSegmentationId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - TotalSales12M
+    - ContributionPct
+    - CumSum
+    - mean_sales
+    - CoV
+    - ABC_Class
+    - XYZ_Class
+    - ABCXYZ
+    - std_sales
+gold_layer_output:
+  path: "dimensions/sku_segmentation_final/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "SkuSegmentation"
+primary_keys:
+  - SKUGroupId
+
+
+

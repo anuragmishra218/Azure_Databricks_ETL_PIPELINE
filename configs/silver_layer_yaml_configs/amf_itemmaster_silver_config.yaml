@@ -1,0 +1,34 @@
+input:
+  path: "outbound/delta_tables/amf_itemmaster"
+output:
+  path: "delta_tables/amf_itemmaster"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  item_id: string
+  item_code: string
+  itm_dec: string
+  abcclass: string
+  brclass: string
+  maincat1: string
+  subcat1: string
+  brand1: string
+  nation1: string
+  supplier: string
+  shelflife: string
+  crtpallet: string
+  leadtime: string
+  moq: string
+  kgcrt: string
+  created_on: timestamp
+transformations:
+  - 'df = df.withColumn("crtpallet", F.regexp_replace(F.col("crtpallet"), r"^\s*[-]?\s*$", "0").cast("int"))'
+  - 'df = df.withColumn("kgcrt", F.regexp_replace(F.col("kgcrt"), r"^\s*[-]?\s*$", "0").cast("double"))'
+  - "df = df.withColumn('created_on', F.to_timestamp('created_on'))"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - item_id
+    - item_code
+
+

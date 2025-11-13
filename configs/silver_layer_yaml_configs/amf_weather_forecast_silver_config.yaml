@@ -1,0 +1,30 @@
+input:
+  path: "outbound/delta_tables/amf_weather_forecast"
+output:
+  path: "delta_tables/amf_weather_forecast"
+  mode: "append"
+incremental_column: "created_on"
+schema_enforcement: false
+schema:
+  time: date
+  temperature_2m_max: double
+  temperature_2m_min: double
+  precipitation_sum: double
+  windspeed_10m_max: double
+  temperature_2m_mean: double
+  latitude: double
+  longitude: double
+  created_on: timestamp
+transformations:
+  - "df = df.dropDuplicates(['latitude','longitude','time'])"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - latitude
+    - longitude
+    - time
+
+
+
+
+

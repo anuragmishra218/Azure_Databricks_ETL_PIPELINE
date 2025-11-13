@@ -1,0 +1,17 @@
+sources:
+  sku_subid_mapping:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_sku_subid_mapping_silver_config.yaml"
+  branches:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_branches_silver_config.yaml"
+  dimdate:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_dimdate_silver_config.yaml"
+  reasoncodes:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_reasoncodes_silver_config.yaml"
+  promo_calendar:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_promocalendar_silver_config.yaml"
+  holidaycalendar:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_holiday_calendar_config.yaml"
+  itemmaster:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_itemmaster_silver_config.yaml"
+  skucategorization:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_ skucategorization_silver_config.yaml"

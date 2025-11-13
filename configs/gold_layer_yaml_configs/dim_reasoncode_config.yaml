@@ -1,0 +1,24 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  reasoncodes_silver: "silver: delta_tables/amf_reasoncodes/"
+transformation:
+  steps:
+    - 'df["final"] = df["reasoncodes_silver"].select(
+          F.col("reasoncode").alias("ReasonCode"),
+          F.col("reasoncodedescription").alias("ReasonCodeDescription"))'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "ReasonId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - ReasonCodeDescription
+gold_layer_output:
+  path: "dimensions/dim_forecast_override_reasoncode/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimForecastOverrideReasonCode"
+primary_keys:
+  - ReasonCode

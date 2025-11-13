@@ -1,0 +1,55 @@
+target_type: "dim"
+scd_2_applicable: False
+sources:
+  custlookup: "silver: delta_tables/amf_cust_lookup/"
+  dimchannelgroup: "gold: dimensions/dim_channelgroup/"
+transformation:
+  steps:
+    - 'df["custlookup"] = df["custlookup"].withColumn("ChannelGroup",
+    
+    F.when(F.col("Description").startswith("Food Service"), "FS")
+    .when(F.col("Description").startswith("Distribution - 3 Pre-seller"), "CashV")
+    .when(F.col("Description").startswith("Distribution - 3"), "CashV")
+    .when(F.col("Description").startswith("Group 3"), "CashV")
+    .when(F.col("Description").startswith("Group 11"), "CashV")
+    .when(F.col("Description").startswith("Distribution - 7"), "DRD")
+    .when(F.col("Description").startswith("Group 7"), "DRD")
+    .when(F.col("Description").startswith("Group 10"), "DRD")
+    .when(F.col("Description").startswith("Distribution"), "DRD")
+    .when(F.col("Description").startswith("DRD"), "DRD")
+    .when(F.col("Description").startswith("Mini"), "MiniM")
+    .when(F.col("Description").startswith("Super"), "SM")
+    .when(F.col("Description").startswith("Wholesales"), "WS")
+    .when(F.col("Description").startswith("Cash Sales"), "WS")
+    .when(F.col("Description").startswith("Sister Company"), "SisterCompany")
+    .otherwise("TBD")
+     
+     )'
+    - 'df["custlookup"] = df["custlookup"].withColumnRenamed("lookup_code","ChannelCode")'
+    - 'df["custlookup"] = df["custlookup"].dropDuplicates(["ChannelCode", "Description"])'
+    - 'df["final"] = df["custlookup"].join(df["dimchannelgroup"], on="ChannelGroup", how="left")'
+    - 'df["final"] = df["final"].withColumn("CreadtedOn", F.current_timestamp())'
+    - 'df["final"] = (df["final"].withColumn("PaymentFlag", F.lit(None).cast("string")).select("ChannelCode", F.col("Description").alias("ChannelName"), "PaymentFlag", "ChannelGroupId", "CreadtedOn"))'
+  final_result_dataframe: "final"
+incremental_column: "CreatedOn"
+id_column: "ChannelId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - ChannelName
+    - PaymentFlag
+    - ChannelGroupId
+gold_layer_output:
+  path: "dimensions/dim_channel/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimChannel"
+primary_keys:
+  - "ChannelCode"
+
+
+
+
+
+

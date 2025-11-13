@@ -1,0 +1,97 @@
+target_type: "fact"
+scd_2_applicable: False
+sources:
+  daily_sales_df: "silver: delta_tables/amf_daily_sales_alix/"
+  dim_product: "gold: dimensions/dim_product/"
+  dim_channel_group: "gold: dimensions/dim_channelgroup/"
+  dim_warehouse: "gold: dimensions/dim_warehouse/"
+transformation:
+  steps:
+
+    - 'df["daily_sales_df"] = df["daily_sales_df"].withColumn("FirstDateOfMonth", F.trunc("intdate", "month"))'
+
+    - 'df["daily_sales_df"] = df["daily_sales_df"].withColumn("ChannelGroup",
+
+      F.when(F.col("cls_name").startswith("Food Service"), "FS")
+          .when(F.col("cls_name").startswith("Distribution - 3 Pre-seller"), "CashV")
+          .when(F.col("cls_name").startswith("Distribution - 3"), "CashV")
+          .when(F.col("cls_name").startswith("Group 3"), "CashV")
+          .when(F.col("cls_name").startswith("Group 11"), "CashV")
+          .when(F.col("cls_name").startswith("Distribution - 7"), "DRD")
+          .when(F.col("cls_name").startswith("Group 7"), "DRD")
+          .when(F.col("cls_name").startswith("Group 10"), "DRD")
+          .when(F.col("cls_name").startswith("Distribution"), "DRD")
+          .when(F.col("cls_name").startswith("DRD"), "DRD")
+          .when(F.col("cls_name").startswith("Mini"), "MiniM")
+          .when(F.col("cls_name").startswith("Super"), "SM")
+          .when(F.col("cls_name").startswith("Wholesales"), "WS")
+          .when(F.col("cls_name").startswith("Cash Sales"), "WS")
+          .when(F.col("cls_name").startswith("Sister Company"), "SisterCompany")
+          .otherwise("TBD")
+     
+     )'
+
+    - 'df["joined_1"] = df["daily_sales_df"].join(df["dim_channel_group"], on="ChannelGroup", how="left")'
+
+
+    - 'df["joined_2"] = df["joined_1"].join(
+    df["dim_warehouse"].select("WarehouseId","WarehouseName"),
+    F.upper(F.trim(F.col("org_name"))) == F.upper(F.trim(F.col("WarehouseName"))),
+    "left")'
+
+    - 'df["joined_3"] = df["joined_2"].join(
+        df["dim_product"]
+       .filter(F.col("IsCurrent") == True)
+       .select("SKUGroupId", "SKUCode"),
+    F.upper(F.trim(F.col("ordered_item"))) == F.upper(F.trim( F.col("SKUCode"))),
+    "left")'
+
+    - 'df["joined_3"] = df["joined_3"].filter(
+        (F.col("WarehouseId").isNotNull()) &
+        (F.col("SKUGroupId").isNotNull())
+    ).groupBy("WarehouseId", "SKUGroupId", "ChannelGroupId", "FirstDateOfMonth").agg(F.sum("sales_q").alias("SalesQtyCartonMonth"), F.sum("sales_w").alias("SalesWgtMonth"), F.sum("sales_a").alias("SalesAmountMonth"), F.sum("return_q").alias("ReturnsQtyMonth"), F.sum("return_w").alias("ReturnsWgtMonth"), F.sum("return_a").alias("ReturnsAmountMonth"), F.sum("tax_value").alias("VatAmountMonth"), F.sum("after_tax").alias("TotalInvoiceAmtMonth"), F.sum("net_qty").alias("NetQtyCartonMonth"), F.sum("net_wgt").alias("NetWgtAmountMonth"), F.sum("net_amount").alias("NetSalesAmountMonth"), F.max("last_update_datetime").alias("LastUpdatedTs"))'
+
+
+
+    # - 'df["joined_2"] = df["joined_1"].join(
+    # df["dim_product"].select("SKUGroupId","SKUCode"),
+    # F.upper(F.trim(F.col("ordered_item"))) == F.upper(F.trim(F.col("SKUCode"))),
+    # "left")'
+
+
+    - 'df["final"] = df["joined_3"].select("FirstDateOfMonth", "SKUGroupId",
+   "WarehouseId",
+    "ChannelGroupId", "SalesQtyCartonMonth", "SalesWgtMonth", "SalesAmountMonth", "ReturnsQtyMonth", "ReturnsWgtMonth", "ReturnsAmountMonth", "VatAmountMonth", "TotalInvoiceAmtMonth", "NetQtyCartonMonth", "NetWgtAmountMonth", "NetSalesAmountMonth", "LastUpdatedTs")'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "FactSalesMonthlyId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - SalesQtyCartonMonth
+  - SalesWgtMonth
+  - SalesAmountMonth
+  - ReturnsQtyMonth
+  - ReturnsWgtMonth
+  - ReturnsAmountMonth
+  - VatAmountMonth
+  - TotalInvoiceAmtMonth
+  - NetQtyCartonMonth
+  - NetWgtAmountMonth
+  - NetSalesAmountMonth
+  - LastUpdatedTs
+gold_layer_output:
+  path: "facts/fact_sales_monthly/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "FactSalesMonthly"
+primary_keys:
+  - FirstDateOfMonth
+  - SKUGroupId
+  - WarehouseId
+  - ChannelGroupId
+
+
+
+  

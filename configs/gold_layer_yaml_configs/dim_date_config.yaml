@@ -1,0 +1,49 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  dimdate_silver: "silver: delta_tables/amf_dimdate/"
+transformation:
+  steps:
+    - 'df["final"] = df["dimdate_silver"].select(
+          F.col("date").alias("Date"),
+          F.col("dayofweek").alias("DayOfWeek"),
+          F.col("dayname").alias("DayName"),
+          F.col("isoweek").alias("IsoWeek"),
+          F.col("isoyear").alias("IsoYear"),
+          F.col("monthnumber").alias("MonthNumber"),
+          F.col("monthname").alias("MonthName"),
+          F.col("quarter").alias("Quarter"),
+          F.col("year").alias("Year"),
+          F.col("ksaweeknumber").alias("KsaWeekNumber"),
+          F.col("ksaweekyear").alias("KsaWeekYear"),
+          F.col("ksaweekstartdate").alias("KsaWeekStartDate"),
+          F.col("isksaweekend").alias("IsKsaWeekend"),
+          F.col("isksabusinessday").alias("IsKsaBusinessDay"),
+      )'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "DateId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - DayOfWeek
+  - DayName
+  - IsoWeek
+  - IsoYear
+  - MonthNumber
+  - MonthName
+  - Quarter
+  - Year
+  - KsaWeekNumber
+  - KsaWeekYear
+  - KsaWeekStartDate
+  - IsKsaWeekend
+  - IsKsaBusinessDay
+gold_layer_output:
+  path: "dimensions/dim_date/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimDate"
+primary_keys:
+  - Date

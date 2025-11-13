@@ -1,0 +1,39 @@
+input:
+  path: "outbound/delta_tables/amf_otif_data/"
+output:
+  path: "delta_tables/amf_otif_data"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  po_id: double
+  v_id: double
+  v_name: string
+  po_line_no: double
+  po_date: timestamp
+  po_sku_id: string
+  po_qty_kg: double
+  po_qty_cr: double
+  po_eta: timestamp
+  shipped_qty_kg: double
+  shipped_qty_cr: double
+  shipment_rcv_kg: double
+  shipment_rcv_cr: double
+  received_date: timestamp
+  po_status: string
+  lead_time: double
+  deficit_excess_kg: double
+  deficit_excess_cr: double
+  on_time: string
+  on_time_status: string
+  in_full: string
+  in_full_status: string
+  last_update_date: timestamp
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('last_update_datetime', F.col('last_update_date'))"
+  - "df = df.withColumn('last_update_date', F.to_date('last_update_date'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - po_id
+    - created_on

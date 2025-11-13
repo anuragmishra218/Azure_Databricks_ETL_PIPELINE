@@ -1,0 +1,26 @@
+input:
+  path: "outbound/delta_tables/amf_branches"
+output:
+  path: "delta_tables/amf_branches"
+  mode: "overwrite"
+incremental_column: "created_on"
+schema:
+  warehousename: string
+  warehousecode: int
+  warehouseorg: string
+  region: string
+  capacityfrozen: double
+  capacitychilled: double
+  capacitydry: double
+  capacitychilledmeat: double
+  capacityunit: string
+  longlat: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - warehousename
+    - warehousecode
+

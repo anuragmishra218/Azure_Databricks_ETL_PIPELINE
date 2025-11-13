@@ -1,0 +1,103 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_onhand_sum_expiry: "silver: delta_tables/amf_onhand_sum_expiry/"
+transformation:
+  steps:
+    - df["final"] = df["amf_onhand_sum_expiry"].select(
+      F.col("update_date").alias("UPDATE_DATE"),
+      F.col("lotexp").alias("LOTEXP"),
+      F.col("item1").alias("ITEM1"),
+      F.col("item_no").alias("ITEM_NO"),
+      F.col("item_name").alias("ITEM_NAME"),
+      F.col("subinv").alias("SUBINV"),
+      F.col("maincat1").alias("MAINCAT1"),
+      F.col("subcat1").alias("SUBCAT1"),
+      F.col("brand1").alias("BRAND1"),
+      F.col("riyadh_kg").alias("RIYADH_KG"),
+      F.col("riyadh_ctr").alias("RIYADH_CTR"),
+      F.col("jeddah_kg").alias("JEDDAH_KG"),
+      F.col("jeddah_ctr").alias("JEDDAH_CTR"),
+      F.col("madinah_kg").alias("MADINAH_KG"),
+      F.col("madinah_ctr").alias("MADINAH_CTR"),
+      F.col("qaseem_kg").alias("QASEEM_KG"),
+      F.col("qaseem_ctr").alias("QASEEM_CTR"),
+      F.col("qastemp_kg").alias("QASTEMP_KG"),
+      F.col("qastemp_ctr").alias("QASTEMP_CTR"),
+      F.col("khamis_kg").alias("KHAMIS_KG"),
+      F.col("khamis_ctr").alias("KHAMIS_CTR"),
+      F.col("dammam_kg").alias("DAMMAM_KG"),
+      F.col("dammam_ctr").alias("DAMMAM_CTR"),
+      F.col("newdammam_kg").alias("NEWDAMMAM_KG"),
+      F.col("newdammam_ctr").alias("NEWDAMMAM_CTR"),
+      F.col("tabuk_kg").alias("TABUK_KG"),
+      F.col("tabuk_ctr").alias("TABUK_CTR"),
+      F.col("gizan_kg").alias("GIZAN_KG"),
+      F.col("gizan_ctr").alias("GIZAN_CTR"),
+      F.col("taif_kg").alias("TAIF_KG"),
+      F.col("taif_ctr").alias("TAIF_CTR"),
+      F.col("hail_kg").alias("HAIL_KG"),
+      F.col("hail_ctr").alias("HAIL_CTR"),
+      F.col("makkah_kg").alias("MAKKAH_KG"),
+      F.col("makkah_crt").alias("MAKKAH_CRT"),
+      F.col("ahsa_kg").alias("AHSA_KG"),
+      F.col("ahsa_crt").alias("AHSA_CRT"),
+      F.col("acs_kg").alias("ACS_KG"),
+      F.col("acs_crt").alias("ACS_CRT"),
+      F.col("ymf_kg").alias("YMF_KG"),
+      F.col("ymf_crt").alias("YMF_CRT"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "OnHandExpiryId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - UPDATE_DATE
+  - LOTEXP
+  - ITEM1
+  - ITEM_NO
+  - ITEM_NAME
+  - SUBINV
+  - MAINCAT1
+  - SUBCAT1
+  - BRAND1
+  - RIYADH_KG
+  - RIYADH_CTR
+  - JEDDAH_KG
+  - JEDDAH_CTR
+  - MADINAH_KG
+  - MADINAH_CTR
+  - QASEEM_KG
+  - QASEEM_CTR
+  - QASTEMP_KG
+  - QASTEMP_CTR
+  - KHAMIS_KG
+  - KHAMIS_CTR
+  - DAMMAM_KG
+  - DAMMAM_CTR
+  - NEWDAMMAM_KG
+  - NEWDAMMAM_CTR
+  - TABUK_KG
+  - TABUK_CTR
+  - GIZAN_KG
+  - GIZAN_CTR
+  - TAIF_KG
+  - TAIF_CTR
+  - HAIL_KG
+  - HAIL_CTR
+  - MAKKAH_KG
+  - MAKKAH_CRT
+  - AHSA_KG
+  - AHSA_CRT
+  - ACS_KG
+  - ACS_CRT
+  - YMF_KG
+  - YMF_CRT
+gold_layer_output:
+  path: "dimensions/amf_onhand_sum_expiry/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ONHAND_SUMM_EXPIRY_ROW"
+primary_keys:
+  - OnHandExpiryId

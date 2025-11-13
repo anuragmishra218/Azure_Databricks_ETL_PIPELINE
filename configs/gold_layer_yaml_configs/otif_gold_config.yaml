@@ -1,0 +1,67 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_otif_data: "silver: delta_tables/amf_otif_data/"
+transformation:
+  steps:
+    - df["final"] = df["amf_otif_data"].select(
+      F.col("po_id").alias("PO_ID"),
+      F.col("v_id").alias("V_ID"),
+      F.col("v_name").alias("V_NAME"),
+      F.col("po_line_no").alias("PO_LINE_NO"),
+      F.col("po_date").alias("PO_DATE"),
+      F.col("po_sku_id").alias("PO_SKU_ID"),
+      F.col("po_qty_kg").alias("PO_QTY_KG"),
+      F.col("po_qty_cr").alias("PO_QTY_CR"),
+      F.col("po_eta").alias("PO_ETA"),
+      F.col("shipped_qty_kg").alias("SHIPPED_QTY_KG"),
+      F.col("shipped_qty_cr").alias("SHIPPED_QTY_CR"),
+      F.col("shipment_rcv_kg").alias("SHIPMENT_RCV_KG"),
+      F.col("shipment_rcv_cr").alias("SHIPMENT_RCV_CR"),
+      F.col("received_date").alias("RECEIVED_DATE"),
+      F.col("po_status").alias("PO_STATUS"),
+      F.col("lead_time").alias("LEAD_TIME"),
+      F.col("deficit_excess_kg").alias("DEFICIT_EXCESS_KG"),
+      F.col("deficit_excess_cr").alias("DEFICIT_EXCESS_CR"),
+      F.col("on_time").alias("ON_TIME"),
+      F.col("on_time_status").alias("ON_TIME_STATUS"),
+      F.col("in_full").alias("IN_FULL"),
+      F.col("in_full_status").alias("IN_FULL_STATUS"),
+      F.col("last_update_date").alias("LAST_UPDATE_DATE"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "OtifId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - PO_ID
+  - V_ID
+  - V_NAME
+  - PO_LINE_NO
+  - PO_DATE
+  - PO_SKU_ID
+  - PO_QTY_KG
+  - PO_QTY_CR
+  - PO_ETA
+  - SHIPPED_QTY_KG
+  - SHIPPED_QTY_CR
+  - SHIPMENT_RCV_KG
+  - SHIPMENT_RCV_CR
+  - RECEIVED_DATE
+  - PO_STATUS
+  - LEAD_TIME
+  - DEFICIT_EXCESS_KG
+  - DEFICIT_EXCESS_CR
+  - ON_TIME
+  - ON_TIME_STATUS
+  - IN_FULL
+  - IN_FULL_STATUS
+  - LAST_UPDATE_DATE
+gold_layer_output:
+  path: "dimensions/amf_otif_data/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_AMF_OTIF"
+primary_keys:
+  - OtifId

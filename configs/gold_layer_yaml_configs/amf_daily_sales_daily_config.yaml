@@ -1,0 +1,42 @@
+target_type: "fact"
+scd_2_applicable: False
+sources:
+  daily_sales_df: "silver: delta_tables/amf_daily_sales_alix/"
+  amf_cust_lookup: "silver: delta_tables/amf_cust_lookup/"
+transformation:
+  steps:
+    - 'df["final"] = df["daily_sales_df"].withColumnRenamed("org_name", "Branch").withColumnRenamed("intdate", "IntDate").withColumnRenamed("cls_name", "Class").withColumnRenamed("ordered_item", "OrderedItem").withColumnRenamed("description", "DescriptionAr").withColumnRenamed("sales_q", "SalesCrt").withColumnRenamed("sales_w", "SalesKg").withColumnRenamed("sales_a", "SalesAmount").withColumnRenamed("return_q", "ReturnCrt").withColumnRenamed("return_w", "ReturnKg").withColumnRenamed("return_a", "RAmount").withColumnRenamed("net_qty", "NetQ").withColumnRenamed("net_wgt", "NetW").withColumnRenamed("net_amount", "NetA").withColumnRenamed("last_update_date", "LastUpdateDate").withColumnRenamed("last_update_datetime", "LastUpdateDateTime").groupBy("Branch", "IntDate", "Class", "OrderedItem","DescriptionAr").agg(F.sum("SalesCrt").alias("SalesCrt"), F.sum("SalesKg").alias("SalesKg"), F.sum("SalesAmount").alias("SalesAmount"), F.sum("ReturnCrt").alias("ReturnCrt"), F.sum("ReturnKg").alias("ReturnKg"), F.sum("RAmount").alias("RAmount"), F.sum("NetQ").alias("NetQ"), F.sum("NetW").alias("NetW"), F.sum("NetA").alias("NetA"), F.max("LastUpdateDate").alias("LastUpdateDate"), F.max("LastUpdateDateTime").alias("LastUpdateDateTime"))'
+    - 'df["final"] = df["final"].select("Branch", "IntDate", "Class","OrderedItem", "DescriptionAr","SalesCrt", "SalesKg", "SalesAmount", "ReturnCrt", "ReturnKg", "RAmount","NetQ", "NetW", "NetA", "LastUpdateDate","LastUpdateDateTime")'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "DailySalesId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - SalesCrt
+  - SalesKg
+  - SalesAmount
+  - ReturnCrt
+  - ReturnKg
+  - RAmount
+  - NetQ
+  - NetW
+  - NetA
+gold_layer_output:
+  path: "facts/amf_daily_sales_daily/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "AMF_DAILY_SALES_ALIX"
+primary_keys:
+  - IntDate
+  - Class
+  - Branch
+  - OrderedItem
+  - DescriptionAr
+
+
+
+
+  

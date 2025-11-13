@@ -1,0 +1,46 @@
+input:
+  path: "outbound/delta_tables/amf_itemmaster_oracle"
+output:
+  path: "delta_tables/amf_itemmaster_oracle"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  inventory_item_id: float
+  item_number: string
+  description: string
+  arabic_description: string
+  abcclass: string
+  brclass: string
+  maincate1: string
+  maincate2: string
+  brand1: string
+  brand2: string
+  subcate1: string
+  subcate2: string
+  cs_cat2: string
+  cs_cat3: string
+  cs_cat4: string
+  nation: string
+  type: string
+  primary_uom: string
+  secondary_uom: string
+  uom3: string
+  conversion_kgpercrt: float
+  conversion_crtperkg: float
+  conversion3_pcspercrt: float
+  conversion4_kgperpcs: float
+  inventory_item_status_code: string
+  status_code: string
+  item_type: string
+  creation_date: timestamp
+  last_update_date: timestamp
+  created_on: date
+transformations:
+  - "df = df.withColumn('creation_date', F.to_timestamp('creation_date'))"
+  - "df = df.withColumn('last_update_date', F.to_timestamp('last_update_date'))"
+  - "df = df.withColumn('created_on', F.to_date('created_on'))"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - inventory_item_id
+    - item_number

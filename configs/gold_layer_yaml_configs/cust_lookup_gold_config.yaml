@@ -1,0 +1,33 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_cust_lookup: "silver: delta_tables/amf_cust_lookup/"
+transformation:
+  steps:
+    - df["final"] = df["amf_cust_lookup"].select(
+      F.col("lookup_code").alias("LOOKUP_CODE"),
+      F.col("meaning").alias("MEANING"),
+      F.col("description").alias("DESCRIPTION"),
+      F.col("attribute1").alias("ATTRIBUTE1"),
+      F.col("attribute2").alias("ATTRIBUTE2"),
+      F.col("last_update_date").alias("LAST_UPDATE_DATE"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "CustLookupId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - LOOKUP_CODE
+  - MEANING
+  - DESCRIPTION
+  - ATTRIBUTE1
+  - ATTRIBUTE2
+  - LAST_UPDATE_DATE
+gold_layer_output:
+  path: "dimensions/amf_cust_lookup/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_AMF_CUST_LOOKUP"
+primary_keys:
+  - CustLookupId

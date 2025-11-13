@@ -1,0 +1,50 @@
+dimensions:
+  - channel
+  - branch
+  - category
+main_function: "EDW.fn_Forecast_KPI_Aggregates_All"
+market_share_function: "EDW.fn_MarketShare_Last12Months_Overall"
+accuracy_threshold: 0.835
+confidence_threshold: 0.75
+market_share_threshold: 0.2
+date_column: "FirstDateOfMonth"
+fa_column: "ForecastAccuracy_Stat"
+fb_column: "ForecastBias_Stat"
+forecast_confidence_column: "Forecast_ConfidencePCT"
+market_share_column: "MarketSharePct"
+projected_revenue_column: "Projected_Revenue_SAR"
+hrv_column: "HighRisk_Volume"
+rule_severe_accuracy_drop:
+  threshold: 2.0
+  n: 2
+rule_chronic_low_accuracy:
+  threshold: 65.0
+  n: 3
+rule_bias_skew_overforecasting:
+  threshold: 15.0
+  n: 2
+rule_bias_skew_underforecasting:
+  threshold: 15.0
+  n: 2
+rule_sudden_accuracy_volatility:
+  threshold: 10.0
+  n: 6
+rule_low_forecast_confidence_key_category:
+  threshold: 65.0
+rule_revenue_risk_key_category:
+  threshold: 0.9
+rule_revenue_confidence_mismatch:
+  growth_threshold: 1.05
+  n: 2
+  conf_threshold: 70.0
+rule_high_risk_volume_spike:
+  hrv_threshold: 25.0
+  increase_threshold: 2.0
+  n: 3
+rule_demand_planning_risk:
+  hrv_threshold: 25.0
+  revenue_drop_threshold: 0.9
+  conf_threshold: 75.0
+output:
+  schema_name: "EDW"
+  table_name: "AlertNotifications"

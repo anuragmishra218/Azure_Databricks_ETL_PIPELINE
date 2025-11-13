@@ -1,0 +1,77 @@
+input:
+  path: "outbound/delta_tables/amf_item_pipeline"
+output:
+  path: "delta_tables/amf_item_pipeline"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  item_id: double
+  item_id1: double
+  itm_dec: string
+  item_code: string
+  maincat: string
+  maincat1: string
+  subcat: string
+  subcat1: string
+  brand: string
+  brand1: string
+  nation: string
+  nation1: string
+  update_date: timestamp
+  riyadh_kg: double
+  riyadh_ctr: double
+  jeddah_kg: double
+  jeddah_ctr: double
+  dammam_kg: double
+  dammam_ctr: double
+  olddammam_kg: double
+  olddammam_ctr: double
+  khamis_kg: double
+  khamis_ctr: double
+  madina_kg: double
+  madina_ctr: double
+  qassim_kg: double
+  qassim_ctr: double
+  qastemp_kg: double
+  qastemp_ctr: double
+  tabuk_kg: double
+  tabuk_ctr: double
+  gizan_kg: double
+  gizan_ctr: double
+  taif_kg: double
+  taif_ctr: double
+  hail_kg: double
+  hail_ctr: double
+  makkah_kg: double
+  makkah_ctr: double
+  asha_kg: double
+  asha_ctr: double
+  sakakah_kg: double
+  sakakah_ctr: double
+  road_kg: double
+  road_ctr: double
+  yard_kg: double
+  yard_ctr: double
+  port_kg: double
+  port_ctr: double
+  sea_kg: double
+  sea_crt: double
+  ord_kg: double
+  ord_crt: double
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('item_id', F.col('item_id').cast('int'))"
+  - "df = df.withColumn('item_id1', F.col('item_id1').cast('int'))"
+  - "df = df.withColumn('update_datetime', F.col('update_date'))"
+  - "df = df.withColumn('update_date', F.to_date('update_date'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - item_id
+    - item_code
+    - itm_dec
+    - update_date
+    - created_on
+
+
+

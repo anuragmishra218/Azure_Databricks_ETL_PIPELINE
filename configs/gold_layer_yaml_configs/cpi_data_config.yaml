@@ -1,0 +1,27 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  cpi_data: "bronze: /outbound/delta_tables/amf_cpi_data/"
+transformation:
+  steps:
+    - 'df["final"] = df["cpi_data"].withColumnRenamed("date","Date")'
+    - 'df["final"] = df["final"].withColumnRenamed("cpi_ma3", "CPI_MA3")'
+    - 'df["final"] = df["final"].withColumnRenamed("cpi_ets", "CPI_ETS")'
+    - 'df["final"] = df["final"].withColumnRenamed("created_on", "CreatedOn")'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: CpiId
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - CPI_MA3
+  - CPI_ETS
+gold_layer_output:
+  path: "dimensions/amf_cpi_data/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimCpiData"
+primary_keys:
+  - "Date"

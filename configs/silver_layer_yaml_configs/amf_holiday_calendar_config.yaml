@@ -1,0 +1,47 @@
+input:
+  path: "outbound/delta_tables/holidaycalendar/"
+output:
+  path: "delta_tables/holidaycalendar"
+  mode: "append"
+incremental_column: "created_on"
+
+schema:
+  holiday: string
+  year: int
+  startdate: string
+  enddate: string
+  staticdynamic: string
+  validated: string
+
+transformations:
+  - "df = df.withColumn('startdate', F.coalesce( \
+          F.try_to_date('startdate', 'dd-MM-yyyy'), \
+          F.try_to_date('startdate', 'dd-MMM-yy'), \
+          F.try_to_date('startdate', 'yyyy-MM-dd'), \
+          F.try_to_date('startdate', 'dd/MM/yyyy') \
+      ))"
+  - "df = df.withColumn('enddate', F.coalesce( \
+          F.try_to_date('enddate', 'dd-MM-yyyy'), \
+          F.try_to_date('enddate', 'dd-MMM-yy'), \
+          F.try_to_date('enddate', 'yyyy-MM-dd'), \
+          F.try_to_date('enddate', 'dd/MM/yyyy') \
+      ))"
+  - "df = df.withColumn('year', F.col('year').cast('int'))"
+  - "df = df.withColumnRenamed('holiday', 'Holiday')"
+  - "df = df.withColumnRenamed('year', 'Year')"
+  - "df = df.withColumnRenamed('startdate', 'StartDate')"
+  - "df = df.withColumnRenamed('enddate', 'Enddate')"
+  - "df = df.withColumnRenamed('staticdynamic', 'StaticDynamic')"
+  - "df = df.withColumnRenamed('validated', 'Validated')"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+
+
+dq_checks:
+  not_null:
+    - Holiday
+    - Year
+    - StartDate
+    - Enddate
+    - StaticDynamic
+    - Validated
+

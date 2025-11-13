@@ -1,0 +1,61 @@
+input:
+  path: "outbound/delta_tables/amf_onhand_sum_expiry"
+output:
+  path: "delta_tables/amf_onhand_sum_expiry"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  update_date: timestamp
+  lotexp: timestamp
+  item1: double
+  item_no: string
+  item_name: string
+  subinv: string
+  maincat1: string
+  subcat1: string
+  brand1: string
+  riyadh_kg: double
+  riyadh_ctr: double
+  jeddah_kg: double
+  jeddah_ctr: double
+  madinah_kg: double
+  madinah_ctr: double
+  qaseem_kg: double
+  qaseem_ctr: double
+  qastemp_kg: double
+  qastemp_ctr: double
+  khamis_kg: double
+  khamis_ctr: double
+  dammam_kg: double
+  dammam_ctr: double
+  newdammam_kg: double
+  newdammam_ctr: double
+  tabuk_kg: double
+  tabuk_ctr: double
+  gizan_kg: double
+  gizan_ctr: double
+  taif_kg: double
+  taif_ctr: double
+  hail_kg: double
+  hail_ctr: double
+  makkah_kg: double
+  makkah_crt: double
+  ahsa_kg: double
+  ahsa_crt: double
+  acs_kg: double
+  acs_crt: double
+  ymf_kg: double
+  ymf_crt: double
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('item1', F.col('item1').cast('int'))"
+  - "df = df.withColumn('update_date', F.to_date('update_date'))"
+  - "df = df.withColumn('lotexp', F.to_date('lotexp'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - item_no
+
+
+
+

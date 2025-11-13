@@ -1,0 +1,102 @@
+sources:
+  sku_subid_mapping:
+    source_config:
+      path: "inbound/skugrouping/"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_sku_subid_mapping"
+  branches:
+    source_config:
+      path: "inbound/branches/"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_branches"
+  dimdate:
+    source_config:
+      path: "inbound/dimdate"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_dimdate"
+  reasoncodes:
+    source_config:
+      path: "inbound/reasoncodes"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_reasoncodes"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_reasoncodes"
+  holidaycalendar:
+    source_config:
+      path: "inbound/holidaycalendar"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/holidaycalendar"
+  itemmaster:
+    source_config:
+      path: "inbound/itemmaster"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_itemmaster"
+  skucategorization:
+    source_config:
+      path: "inbound/skucategorization"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_skucategorization"
+  promo_calendar:
+    source_config:
+      path: "inbound/promocalendar/"
+      source_type: file
+      format: xlsx
+      options: 
+        sheet_name: "PromoCalendarWeekly"
+        is_promo: True
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_promo_calendar"
+  promo_feature:
+    source_config:
+      path: "inbound/promofeature"
+      source_type: file
+      format: csv
+      options: 
+        header: true
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_promo_feature"
+
+
+
+
+
+
+

@@ -1,0 +1,129 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_item_pipeline: "silver: delta_tables/amf_item_pipeline/"
+transformation:
+  steps:
+    - df["final"] = df["amf_item_pipeline"].select(
+      F.col("item_id").alias("ITEM_ID"),
+      F.col("item_id1").alias("ITEM_ID1"),
+      F.col("itm_dec").alias("ITM_DEC"),
+      F.col("item_code").alias("ITEM_CODE"),
+      F.col("maincat").alias("MAINCAT"),
+      F.col("maincat1").alias("MAINCAT1"),
+      F.col("subcat").alias("SUBCAT"),
+      F.col("subcat1").alias("SUBCAT1"),
+      F.col("brand").alias("BRAND"),
+      F.col("brand1").alias("BRAND1"),
+      F.col("nation").alias("NATION"),
+      F.col("nation1").alias("NATION1"),
+      F.col("update_date").alias("UPDATE_DATE"),
+      F.col("riyadh_kg").alias("RIYADH_KG"),
+      F.col("riyadh_ctr").alias("RIYADH_CTR"),
+      F.col("jeddah_kg").alias("JEDDAH_KG"),
+      F.col("jeddah_ctr").alias("JEDDAH_CTR"),
+      F.col("dammam_kg").alias("DAMMAM_KG"),
+      F.col("dammam_ctr").alias("DAMMAM_CTR"),
+      F.col("olddammam_kg").alias("OLDDAMMAM_KG"),
+      F.col("olddammam_ctr").alias("OLDDAMMAM_CTR"),
+      F.col("khamis_kg").alias("KHAMIS_KG"),
+      F.col("khamis_ctr").alias("KHAMIS_CTR"),
+      F.col("madina_kg").alias("MADINA_KG"),
+      F.col("madina_ctr").alias("MADINA_CTR"),
+      F.col("qassim_kg").alias("QASSIM_KG"),
+      F.col("qassim_ctr").alias("QASSIM_CTR"),
+      F.col("qastemp_kg").alias("QASTEMP_KG"),
+      F.col("qastemp_ctr").alias("QASTEMP_CTR"),
+      F.col("tabuk_kg").alias("TABUK_KG"),
+      F.col("tabuk_ctr").alias("TABUK_CTR"),
+      F.col("gizan_kg").alias("GIZAN_KG"),
+      F.col("gizan_ctr").alias("GIZAN_CTR"),
+      F.col("taif_kg").alias("TAIF_KG"),
+      F.col("taif_ctr").alias("TAIF_CTR"),
+      F.col("hail_kg").alias("HAIL_KG"),
+      F.col("hail_ctr").alias("HAIL_CTR"),
+      F.col("makkah_kg").alias("MAKKAH_KG"),
+      F.col("makkah_ctr").alias("MAKKAH_CTR"),
+      F.col("asha_kg").alias("ASHA_KG"),
+      F.col("asha_ctr").alias("ASHA_CTR"),
+      F.col("sakakah_kg").alias("SAKAKAH_KG"),
+      F.col("sakakah_ctr").alias("SAKAKAH_CTR"),
+      F.col("road_kg").alias("ROAD_KG"),
+      F.col("road_ctr").alias("ROAD_CTR"),
+      F.col("yard_kg").alias("YARD_KG"),
+      F.col("yard_ctr").alias("YARD_CTR"),
+      F.col("port_kg").alias("PORT_KG"),
+      F.col("port_ctr").alias("PORT_CTR"),
+      F.col("sea_kg").alias("SEA_KG"),
+      F.col("sea_crt").alias("SEA_CRT"),
+      F.col("ord_kg").alias("ORD_KG"),
+      F.col("ord_crt").alias("ORD_CRT"),
+      F.col("update_datetime").alias("UPDATE_DATETIME"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "ItemPipelineRowId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - ITEM_ID
+  - ITEM_ID1
+  - ITM_DEC
+  - ITEM_CODE
+  - MAINCAT
+  - MAINCAT1
+  - SUBCAT
+  - SUBCAT1
+  - BRAND
+  - BRAND1
+  - NATION
+  - NATION1
+  - UPDATE_DATE
+  - RIYADH_KG
+  - RIYADH_CTR
+  - JEDDAH_KG
+  - JEDDAH_CTR
+  - DAMMAM_KG
+  - DAMMAM_CTR
+  - OLDDAMMAM_KG
+  - OLDDAMMAM_CTR
+  - KHAMIS_KG
+  - KHAMIS_CTR
+  - MADINA_KG
+  - MADINA_CTR
+  - QASSIM_KG
+  - QASSIM_CTR
+  - QASTEMP_KG
+  - QASTEMP_CTR
+  - TABUK_KG
+  - TABUK_CTR
+  - GIZAN_KG
+  - GIZAN_CTR
+  - TAIF_KG
+  - TAIF_CTR
+  - HAIL_KG
+  - HAIL_CTR
+  - MAKKAH_KG
+  - MAKKAH_CTR
+  - ASHA_KG
+  - ASHA_CTR
+  - SAKAKAH_KG
+  - SAKAKAH_CTR
+  - ROAD_KG
+  - ROAD_CTR
+  - YARD_KG
+  - YARD_CTR
+  - PORT_KG
+  - PORT_CTR
+  - SEA_KG
+  - SEA_CRT
+  - ORD_KG
+  - ORD_CRT
+  - UPDATE_DATETIME
+gold_layer_output:
+  path: "dimensions/amf_item_pipeline_row/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ITEM_PIPELINE_ROW"
+primary_keys:
+  - ItemPipelineRowId

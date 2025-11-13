@@ -1,0 +1,28 @@
+input:
+  path: "outbound/delta_tables/amf_skucategorization"
+output:
+  path: "delta_tables/amf_skucategorization"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  sku: string
+  description: string
+  category: string
+  temperature: string
+  productline: string
+  cutformat: string
+  countryoforigin: string
+  supplier: string
+  brand: string
+  producttype: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.to_date('created_on'))"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - sku
+    - description
+
+
+

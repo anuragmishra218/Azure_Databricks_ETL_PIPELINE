@@ -1,0 +1,19 @@
+input:
+  path: "outbound/delta_tables/amf_sku_subid_mapping"
+output:
+  path: "delta_tables/amf_sku_subid_mapping"
+  mode: "overwrite"
+incremental_column: "created_on"
+schema:
+  item_code: string
+  subid: string
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+  - "df = df.withColumnRenamed('subid', 'sub_id')"
+  - 'df = trim_cols(df)'
+dq_checks:
+  not_null:
+    - item_code
+    - sub_id
+    - created_on

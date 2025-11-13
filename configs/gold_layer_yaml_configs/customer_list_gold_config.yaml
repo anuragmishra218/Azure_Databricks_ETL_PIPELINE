@@ -1,0 +1,64 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_customer_list: "silver: delta_tables/amf_customer_list/"
+transformation:
+  steps:
+    - df["final"] = df["amf_customer_list"].select(
+      F.col("cust_account_id").alias("CUST_ACCOUNT_ID"),
+      F.col("customer_number").alias("CUSTOMER_NUMBER"),
+      F.col("org_id").alias("ORG_ID"),
+      F.col("org_name").alias("ORG_NAME"),
+      F.col("classified").alias("CLASSIFIED"),
+      F.col("meaning").alias("MEANING"),
+      F.col("party_id").alias("PARTY_ID"),
+      F.col("party_site_id").alias("PARTY_SITE_ID"),
+      F.col("party_site_number").alias("PARTY_SITE_NUMBER"),
+      F.col("site_use_id").alias("SITE_USE_ID"),
+      F.col("site_use").alias("SITE_USE"),
+      F.col("customerbillto").alias("CUSTOMERBILLTO"),
+      F.col("cust_status").alias("CUST_STATUS"),
+      F.col("site_status").alias("SITE_STATUS"),
+      F.col("country").alias("COUNTRY"),
+      F.col("lgt_latitude").alias("LGT_LATITUDE"),
+      F.col("lgt_longitude").alias("LGT_LONGITUDE"),
+      F.col("last_update_date").alias("LAST_UPDATE_DATE"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "CustomerListId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - CUST_ACCOUNT_ID
+  - CUSTOMER_NUMBER
+  - ORG_ID
+  - ORG_NAME
+  - CLASSIFIED
+  - MEANING
+  - PARTY_ID
+  - PARTY_SITE_ID
+  - PARTY_SITE_NUMBER
+  - SITE_USE_ID
+  - SITE_USE
+  - CUSTOMERBILLTO
+  - CUST_STATUS
+  - SITE_STATUS
+  - COUNTRY
+  - LGT_LATITUDE
+  - LGT_LONGITUDE
+  - LAST_UPDATE_DATE
+gold_layer_output:
+  path: "dimensions/amf_customer_list/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_AMF_CUSTOMER_LIST"
+primary_keys:
+  - CUST_ACCOUNT_ID
+  - ORG_ID
+  - PARTY_ID
+  - PARTY_SITE_ID
+  - SITE_USE_ID
+
+
+

@@ -1,0 +1,35 @@
+input:
+  path: "outbound/delta_tables/amf_promo_calendar"
+output:
+  path: "delta_tables/amf_promo_calendar"
+  mode: "overwrite"
+incremental_column: "created_on"
+schema:
+  fiscalweek: string
+  weekstartdate: string
+  weekenddate: string
+  itemcode: string
+  descriptionenglish: string
+  majorcategory: string
+  minorcategory: string
+  discount: double
+  retailer: string
+  retailerforecastedsalesqty: double
+  branch: string
+  branchforecastedsalesqty: double
+  created_on: timestamp
+transformations:
+  - "df = df.filter('''itemcode not in ('TOTAL','ITEM Code')''')"
+  - 'df = df.withColumn("weekstartdate", F.to_date(F.col("weekstartdate"), "dd-MMM-yyyy"))'
+  - 'df = df.withColumn("weekenddate", F.to_date(F.col("weekenddate"), "dd-MMM-yyyy"))'
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - fiscalweek
+    - weekstartdate
+    - weekenddate
+    - itemcode
+    - majorcategory
+    - minorcategory
+    - branch
+

@@ -1,0 +1,52 @@
+sources:
+  amf_daily_sales_daily:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/amf_daily_sales_daily_config.yaml"
+  dim_channelGroup:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_channel_group_config.yaml"
+  dim_channel:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_channel_gold_config.yaml"
+  dim_skugroup: 
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_skugroup_config.yaml"
+  dim_warehouse:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_warehouse_config.yaml"
+  dim_reasoncode:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_reasoncode_config.yaml"
+  dim_product:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_product_config.yaml"
+  fact_sales_monthly:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/fact_sales_monthly_config.yaml"
+  sku_segmentation:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/sku_segmentation_final_config.yaml"
+  dim_date:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_date_config.yaml"
+  customer_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/customer_list_gold_config.yaml"
+  supplier_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/supplier_list_gold_config.yaml"
+  item_follow_details:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/item_follow_details_gold_config.yaml"
+  onhand_sum_expiry:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/onhand_sum_expiry_config.yaml"
+  item_pipeline_row:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/item_pipeline_row_config.yaml"
+  cust_lookup:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/cust_lookup_gold_config.yaml"
+  otif:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/otif_gold_config.yaml"
+  promo_calendar:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/promo_calendar_config.yaml"
+  promo_feature_final:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/promo_feature_final_config.yaml"
+  holiday_calendar:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/holiday_calendar_config.yaml"
+  dim_skugroup_prices:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_skugroup_prices_config.yaml"
+  cls_stock_alix:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/cls_stock_alix_gold_config.yaml"
+  backorder_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/backorder_list_gold_config.yaml"
+  cpi_data:
+      source_gold_config_path: "configs/gold_layer_yaml_configs/cpi_data_config.yaml"
+  
+
+  

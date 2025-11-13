@@ -1,0 +1,42 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_weather_forecast: "silver: delta_tables/amf_weather_forecast/"
+transformation:
+  steps:
+    - 'df["monthly_data"] = df["amf_weather_forecast"].withColumn("FirstDateOfMonth", F.trunc("time", "month"))'
+    - 'df["monthly_data"] = df["monthly_data"].groupBy("FirstDateOfMonth").agg(*[F.mean(c).alias(c) for c in df["amf_weather_forecast"].columns if c != "time"])'
+    - 'df["monthly_data"] = df["monthly_data"].withColumn("month",F.month("FirstDateOfMonth")).withColumn("year", F.year("FirstDateOfMonth"))'
+    - 'df["cols"] = ["FirstDateOfMonth", "month", "year"] + [c for c in df["monthly_data"].columns if c not in ["FirstDateOfMonth", "month", "year"]]'
+    - 'df["monthly_data"] = df["monthly_data"].select(df["cols"])'
+    - 'df["value_cols"] = [c for c in df["monthly_data"].columns if c not in ("FirstDateOfMonth", "month", "year")]'
+    - 'df["n_months_available"] = df["monthly_data"].count()'
+    - 'df["n_months_for_baseline"] = min(36, df["n_months_available"])'
+    - 'df["monthly_data"] = df["monthly_data"].withColumn("row_num", F.row_number().over(Window.orderBy(F.col("FirstDateOfMonth").asc())))'
+    - 'df["recent_months"] = df["monthly_data"].filter(F.col("row_num") > (df["n_months_available"] - df["n_months_for_baseline"]))'
+    - 'df["three_year_avg"] = df["recent_months"].groupBy("month").agg(*[F.mean(c).alias(c) for c in df["value_cols"]]).orderBy("month")'
+    - 'df["forecast_start"] = (dt.date.today() + relativedelta(months=1)).replace(day=1)'
+    - 'df["forecast"] = spark.range(12).withColumn("FirstDateOfMonth", F.add_months(F.lit(df["forecast_start"]), F.col("id").cast("int"))).withColumn("month", F.month("FirstDateOfMonth")).withColumn("year", F.year("FirstDateOfMonth")).drop("id")'
+    - 'df["forecast"] = df["forecast"].join(df["three_year_avg"], on="month", how="left")'
+    - 'df["final"] = df["monthly_data"].unionByName(df["forecast"], allowMissingColumns=True)'
+    - 'df["cols_order"] = ["FirstDateOfMonth", "month", "year"] + df["value_cols"]'
+    - 'df["final"] = df["final"].select(*df["cols_order"])'
+    - 'df["final"] = df["final"].withColumn("year", F.col("year").cast("int")).withColumn("month", F.col("month").cast("int")).orderBy("FirstDateOfMonth")'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+    - 'df["final"] = df["final"].withColumn("FirstDateOfMonth", F.to_date(F.col("FirstDateOfMonth")))'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "WeatherId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - month
+  - year
+gold_layer_output:
+  path: "dimensions/amf_weather_forecast/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "WeatherForecast"
+primary_keys:
+  - "FirstDateOfMonth"

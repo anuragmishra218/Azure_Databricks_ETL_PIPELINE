@@ -1,0 +1,50 @@
+input:
+  path: "outbound/delta_tables/amf_supplier_list/"
+output:
+  path: "delta_tables/amf_supplier_list"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  operatingunitname: string
+  vendor_id: double
+  suppliernumber: double
+  siteid: double
+  sitecode: string
+  ship_to_location: string
+  suppliertype: string
+  invoicecurrency: string
+  paymentcurrency: string
+  holdunmatched: string
+  matchoption: string
+  payonreceipt: string
+  invoicesummarylevel: string
+  debitmemoflag: string
+  addressline1: string
+  registrationnumber: string
+  registrationtype: string
+  registrationstatus: string
+  calculatetax: string
+  taxclassificationcode: string
+  terms: string
+  email_address: string
+  first_name: string
+  last_name: string
+  primary_phone_number: string
+  contact_email_address: string
+  sup_site_last_update_date: timestamp
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('vendor_id', F.col('vendor_id').cast('int'))"
+  - "df = df.withColumn('suppliernumber', F.col('suppliernumber').cast('int'))"
+  - "df = df.withColumn('siteid', F.col('siteid').cast('int'))"
+  - "df = df.withColumn('sup_site_last_update_datetime', F.col('sup_site_last_update_date'))"
+  - "df = df.withColumn('sup_site_last_update_date', F.to_date('sup_site_last_update_date'))"
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - operatingunitname
+    - created_on
+    - siteid
+
+
+

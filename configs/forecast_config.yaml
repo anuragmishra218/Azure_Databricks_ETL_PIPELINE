@@ -1,0 +1,45 @@
+forecast: "silver: model_forecast/channel"
+dim_warehouse: "gold: dimensions/dim_warehouse"
+dim_skugroup: "gold: dimensions/dim_skugroup"
+dim_skugroup_attributes: "gold: dimensions/amf_sku_group_attributes"
+dim_skug_segmentation: "gold: dimensions/sku_segmentation_final"
+dim_channelgroup: "gold: dimensions/dim_channelgroup"
+dim_forecast_override_reasoncode: "gold: dimensions/dim_forecast_override_reasoncode"
+forecast_info: "dbo.ForecastInfo"
+run_date : "2025-08-01"
+prev_h1_end : "2026-07-01"
+history_cutoff : "2025-07-01"
+fact_table_name: "EDW.FactForecast"
+backup_table_path: "gold: facts/fact_forecast_backup"
+forecast_kpi_function: "dbo.fn_Forecast_KPIs_Current(NULL)"
+target_table: "EDW.FactForecastKPIsCurrent_Stage"
+primary_keys:
+  - FirstDateOfMonth
+  - WarehouseId
+  - SKUGroupId
+  - ChannelGroupId
+decimal_cols:
+  - SalesPerWeight
+  - ActualDemand
+  - StatisticalDemand
+  - OverrideForecast
+  - ConsensusForecast
+  - FA_Stat_last_12_months
+  - FA_Cons_last_12_months
+  - Abs_Variance_Statistical
+  - Abs_Variance_Consensus
+  - FA_Stat
+  - FA_Consensus
+  - FB_Stat
+  - FB_Consensus
+  - ProjectedRevenue_Statistical_SAR
+  - ProjectedRevenue_Consensus_SAR
+  - Stat_Forecast_ForShare
+  - Stat_Risky_Forecast_ForShare
+  - Cons_Forecast_ForShare
+  - Cons_Risky_Forecast_ForShare
+
+
+      
+
+

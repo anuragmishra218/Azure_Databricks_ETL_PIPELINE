@@ -1,0 +1,78 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  amf_supplier_list: "silver: delta_tables/amf_supplier_list/"
+transformation:
+  steps:
+    - df["final"] = df["amf_supplier_list"].select(
+      F.col("operatingunitname").alias("Operating_Unit_Name"),
+      F.col("vendor_id").alias("VENDOR_ID"),
+      F.col("suppliernumber").alias("Supplier_Number"),
+      F.col("siteid").alias("Site_ID"),
+      F.col("sitecode").alias("Site_Code"),
+      F.col("ship_to_location").alias("SHIP_TO_LOCATION"),
+      F.col("suppliertype").alias("Supplier_Type"),
+      F.col("invoicecurrency").alias("Invoice_Currency"),
+      F.col("paymentcurrency").alias("Payment_Currency"),
+      F.col("holdunmatched").alias("Hold_Unmatched"),
+      F.col("matchoption").alias("Match_Option"),
+      F.col("payonreceipt").alias("Pay_On_Receipt"),
+      F.col("invoicesummarylevel").alias("Invoice_Summary_Level"),
+      F.col("debitmemoflag").alias("Debit_Memo_Flag"),
+      F.col("addressline1").alias("Address_Line_1"),
+      F.col("registrationnumber").alias("Registration_Number"),
+      F.col("registrationtype").alias("Registration_Type"),
+      F.col("registrationstatus").alias("Registration_Status"),
+      F.col("calculatetax").alias("Calculate_Tax"),
+      F.col("taxclassificationcode").alias("Tax_Classification_Code"),
+      F.col("terms").alias("Terms"),
+      F.col("email_address").alias("EMAIL_ADDRESS"),
+      F.col("first_name").alias("FIRST_NAME"),
+      F.col("last_name").alias("LAST_NAME"),
+      F.col("primary_phone_number").alias("PRIMARY_PHONE_NUMBER"),
+      F.col("contact_email_address").alias("CONTACT_EMAIL_ADDRESS"),
+      F.col("sup_site_last_update_date").alias("SUP_SITE_LAST_UPDATE_DATE"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "SupplierListId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - Operating_Unit_Name
+  - VENDOR_ID
+  - Supplier_Number
+  - Site_ID
+  - Site_Code
+  - SHIP_TO_LOCATION
+  - Supplier_Type
+  - Invoice_Currency
+  - Payment_Currency
+  - Hold_Unmatched
+  - Match_Option
+  - Pay_On_Receipt
+  - Invoice_Summary_Level
+  - Debit_Memo_Flag
+  - Address_Line_1
+  - Registration_Number
+  - Registration_Type
+  - Registration_Status
+  - Calculate_Tax
+  - Tax_Classification_Code
+  - Terms
+  - EMAIL_ADDRESS
+  - FIRST_NAME
+  - LAST_NAME
+  - PRIMARY_PHONE_NUMBER
+  - CONTACT_EMAIL_ADDRESS
+  - SUP_SITE_LAST_UPDATE_DATE
+gold_layer_output:
+  path: "dimensions/amf_supplier_list/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_AMF_SUPPLIER_LIST"
+primary_keys:
+  - SupplierListId
+
+
+
