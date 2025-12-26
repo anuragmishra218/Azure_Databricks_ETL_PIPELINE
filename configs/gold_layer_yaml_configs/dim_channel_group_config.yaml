@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: False
 sources:
-  custlookup: "silver: delta_tables/amf_cust_lookup/"
+  main: "silver: delta_tables/amf_cust_lookup/"
 transformation:
   steps:
-    - 'df["final"] = df["custlookup"].select("description").distinct()'
+    - 'df["final"] = df["main"].select("description").distinct()'
     - 'df["final"] = df["final"].withColumn("ChannelGroup", 
     
     F.when(F.col("Description").startswith("Food Service"), "FS")

@@ -2,7 +2,7 @@ input:
   path: "outbound/delta_tables/amf_item_follow_details"
 output:
   path: "delta_tables/amf_item_follow_details/"
-  mode: "append"
+  mode: "overwrite"
 incremental_column: "created_on"
 schema:
   item_id: double
@@ -54,6 +54,8 @@ schema:
   cov_for_kg: double
   last_update_date: timestamp
   process_flag: string
+  ord_kg: double
+  ord_crt: double
   created_on: timestamp
 transformations:
   - "df = df.withColumn('last_update_datetime', F.col('last_update_date'))"

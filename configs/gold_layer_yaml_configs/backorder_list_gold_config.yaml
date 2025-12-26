@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_backorder_list: "bronze: outbound/delta_tables/amf_backorder_list/"
+  main: "bronze: outbound/delta_tables/amf_backorder_list/"
 transformation:
   steps:
-    - df["final"] = df["amf_backorder_list"].select(
+    - df["final"] = df["main"].select(
       F.col("request_date").alias("REQUEST_DATE"),
       F.col("org_name").alias("ORG_NAME"),
       F.col("cls_name").alias("CLS_NAME"),
@@ -17,21 +17,15 @@ transformation:
       F.col("q_kg").alias("Q_KG"),
       F.col("price_per_crt").alias("PRICE_PER_CRT"),
       F.col("price_per_kg").alias("PRICE_PER_KG"),
-      F.col("amount").alias("AMOUNT"))
+      F.col("amount").alias("AMOUNT"),
+      F.col("del_last_update_date").alias("DEL_LAST_UPDATE_DATE"))
+    
   final_result_dataframe: "final"
 incremental_column: "created_on"
 id_column: "BackorderListId"
 hash_column_details:
   name: "HashValue"
   columns:
-  - REQUEST_DATE
-  - ORG_NAME
-  - CLS_NAME
-  - ACCOUNT_NUMBER
-  - PARTY_NAME
-  - ITEM_CODE
-  - ITEM_ID
-  - ITEM_DESCRIPTION
   - Q_CRT
   - Q_KG
   - PRICE_PER_CRT
@@ -40,11 +34,18 @@ hash_column_details:
 gold_layer_output:
   path: "dimensions/amf_backorder_list/"
   mode: "append"
+  is_upsert: false
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_AMF_BACKORDER_LIST"
 primary_keys:
-  - BackorderListId
-
+  - ITEM_ID
+  - REQUEST_DATE
+  - ORG_NAME
+  - CLS_NAME
+  - ACCOUNT_NUMBER
+  - PARTY_NAME
+  - ITEM_DESCRIPTION
+  - ITEM_CODE
 
 

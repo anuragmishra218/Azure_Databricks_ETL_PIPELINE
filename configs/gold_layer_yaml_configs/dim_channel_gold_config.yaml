@@ -1,11 +1,11 @@
 target_type: "dim"
 scd_2_applicable: False
 sources:
-  custlookup: "silver: delta_tables/amf_cust_lookup/"
+  main: "silver: delta_tables/amf_cust_lookup/"
   dimchannelgroup: "gold: dimensions/dim_channelgroup/"
 transformation:
   steps:
-    - 'df["custlookup"] = df["custlookup"].withColumn("ChannelGroup",
+    - 'df["custlookup"] = df["main"].withColumn("ChannelGroup",
     
     F.when(F.col("Description").startswith("Food Service"), "FS")
     .when(F.col("Description").startswith("Distribution - 3 Pre-seller"), "CashV")
@@ -31,7 +31,7 @@ transformation:
     - 'df["final"] = df["final"].withColumn("CreadtedOn", F.current_timestamp())'
     - 'df["final"] = (df["final"].withColumn("PaymentFlag", F.lit(None).cast("string")).select("ChannelCode", F.col("Description").alias("ChannelName"), "PaymentFlag", "ChannelGroupId", "CreadtedOn"))'
   final_result_dataframe: "final"
-incremental_column: "CreatedOn"
+incremental_column: "created_on"
 id_column: "ChannelId"
 hash_column_details:
   name: "HashValue"

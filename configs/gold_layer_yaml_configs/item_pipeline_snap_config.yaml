@@ -1,0 +1,44 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: true
+sources:
+  snapshot_data: "silver: delta_tables/amf_item_pipeline_snap"
+  dim_sku_mapping: "gold: dimensions/amf_sku_subid_mapping"
+  dim_sku_group: "gold: dimensions/dim_skugroup"
+  dim_warehouse: "gold: dimensions/dim_warehouse"
+transformation:
+  steps:
+    - 'df["final"] = df["snapshot_data"].select(F.col("itm_dec").alias("ITM_DEC"), F.col("item_code").alias("ITEM_CODE"), F.col("update_date").alias("UPDATE_DATE"), F.col("riyadh_ctr").alias("RIYADH_CTR"), F.col("jeddah_ctr").alias("JEDDAH_CTR"), F.col("dammam_ctr").alias("DAMMAM_CTR"), F.col("olddammam_ctr").alias("OLDDAMMAM_CTR"), F.col("khamis_ctr").alias("KHAMIS_CTR"), F.col("madina_ctr").alias("MADINA_CTR"), F.col("qassim_ctr").alias("QASSIM_CTR"), F.col("qastemp_ctr").alias("QASTEMP_CTR"), F.col("tabuk_ctr").alias("TABUK_CTR"), F.col("gizan_ctr").alias("GIZAN_CTR"), F.col("taif_ctr").alias("TAIF_CTR"), F.col("hail_ctr").alias("HAIL_CTR"), F.col("makkah_ctr").alias("MAKKAH_CTR"), F.col("asha_ctr").alias("ASHA_CTR"), F.col("sakakah_ctr").alias("SAKAKAH_CTR"), F.col("road_ctr").alias("ROAD_CTR"), F.col("yard_ctr").alias("YARD_CTR"), F.col("port_ctr").alias("PORT_CTR"), F.col("sea_crt").alias("SEA_CRT"), F.col("ord_crt").alias("ORD_CRT"))'
+    - 'df["final"] = df["final"].filter(F.col("UPDATE_DATE").isNotNull() & F.col("ITEM_CODE").isNotNull())'
+    - df["final"] = df["final"].groupBy(*['UPDATE_DATE', 'ITEM_CODE', 'ITM_DEC']).agg(*[F.sum(c).alias(c) for c in [c for c in df["final"].columns if c not in ['UPDATE_DATE', 'ITEM_CODE', 'ITM_DEC']]])
+    - df["final"] = df["final"].select(*['UPDATE_DATE', 'ITEM_CODE', 'ITM_DEC'], F.expr(f"stack({len([c for c in df["final"].columns if c not in ['UPDATE_DATE', 'ITEM_CODE', 'ITM_DEC']])}, " + ", ".join([f"'{c}', {c}" for c in [c for c in df["final"].columns if c not in ['UPDATE_DATE', 'ITEM_CODE', 'ITM_DEC']]]) + ") as (BranchOrg, CrtQty)"))
+    - 'df["final"] = df["final"].withColumn("Branch", F.create_map(*[F.lit(k) for kv in {"RIYADH_CTR": "Riyadh (BP)", "JEDDAH_CTR": "Jeddah", "MADINA_CTR": "Madeinah", "QASSIM_CTR": "Qassim", "KHAMIS_CTR": "Khamis Mushait", "DAMMAM_CTR": "Dammam", "TABUK_CTR": "Tabuk", "GIZAN_CTR": "J(G)izan", "TAIF_CTR": "Taif", "HAIL_CTR": "Hail", "MAKKAH_CTR": "Makkah", "OLDDAMMAM_CTR": "Old Dammam", "QASTEMP_CTR":"Qastemp", "ASHA_CTR":"Ahsa", "SAKAKAH_CTR":"Sakaka", "ROAD_CTR":"Road", "YARD_CTR":"Yard", "PORT_CTR":"Port", "SEA_CRT":"Sea", "ORD_CRT":"Ord"}.items() for k in kv])[F.col("BranchOrg")])'
+    - 'df["final"] = df["final"].withColumn("Branch", F.coalesce(F.col("Branch"), F.lit("UNK")))'
+    - 'df["dim_sku_mapping"] = df["dim_sku_mapping"].select("ItemCode", "SubId").filter("IsCurrent = True")'
+    - 'df["dim_sku_group"] = df["dim_sku_group"].select("SKUGroup", "SKUGroupId")'
+    - 'df["final"] = df["final"].join(df["dim_sku_mapping"], F.upper(F.trim(F.col("ITEM_CODE"))) == F.upper(F.trim(F.col("ItemCode"))), "left")'
+    - 'df["final"] = df["final"].join(df["dim_sku_group"], F.upper(F.trim(F.col("SubId"))) == F.upper(F.trim(F.col("SKUGroup"))), "left")'
+    - 'df["dim_warehouse"] = df["dim_warehouse"].select("WarehouseName", "WarehouseId")'
+    - 'df["final"] = df["final"].join(df["dim_warehouse"], F.upper(F.trim(F.col("Branch"))) == F.upper(F.trim(F.col("WarehouseName"))), "left")'
+    - 'df["final"] = df["final"].select("ITM_DEC", "ITEM_CODE", "SKUGroup", "SKUGroupId","BranchOrg","Branch", "WarehouseId","CrtQty", "UPDATE_DATE")'
+  final_result_dataframe: "final"
+id_column: "ItemSOCId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - ITM_DEC
+  - BranchOrg
+gold_layer_output:
+  path: "dimensions/amf_item_pipeline_SOC"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ITEM_PIPELINE_SOC"
+primary_keys:
+  - ITEM_CODE
+  - SKUGroup
+  - Branch
+  - UPDATE_DATE
+
+
+

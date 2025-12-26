@@ -98,14 +98,28 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
 
                 if read_result["status"] == "SUCCESS":
                     df = read_result["dataframe"]
+                    is_timestamp_incremental = src_cfg.get("is_timestamp_incremental", True)
                     if src_cfg["source_type"] == "db" and "history_column" in src_cfg:
                         max_date = file_bm.get_max_history_timestamp()
+                        history_col = src_cfg["history_column"]
+                        hist_ts_col = F.to_timestamp(F.col(history_col))
+                        hist_date_col = F.to_date(F.col(history_col))                 
                         if max_date:
-                            df = df.filter((F.to_timestamp(F.col(src_cfg["history_column"])) > max_date) & (F.to_timestamp(F.col(src_cfg["history_column"])) <= end_date))
+                            if is_timestamp_incremental:
+                                df = df.filter((hist_ts_col > F.lit(max_date)) & (hist_ts_col <= F.lit(end_date)))
+                            else:
+                                start_date = max_date.date()
+                                end_date_only = end_date.date()
+                                df = df.filter((hist_date_col >= F.lit(start_date)) & (hist_date_col <= F.lit(end_date_only)))
                         else:
-                            df = df.filter(F.to_timestamp(F.col(src_cfg["history_column"])) <= end_date)
-                            
+                            if is_timestamp_incremental:
+                                df = df.filter(hist_ts_col <= F.lit(end_date))
+                            else:
+                                df = df.filter(hist_date_col <= F.lit(end_date.date()))
+
                     df_count = df.count()
+
+                    logger.info(f"Dataframe count: {df_count}")
 
                     if df_count > 0:
                         
@@ -113,30 +127,28 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                         df = transformer.lower_case_column_names()
                         df = transformer.remove_special_characters_in_column_names()
                         df = transformer.add_column("created_on", F.current_timestamp())
+                        is_snapshot = src_cfg.get("is_snapshot", False)
 
                         
-                        write_result = frw.write_data(
-                            df,
-                            target_cfg=tgt_cfg,
-                            id_=id_
-                        )
+                        write_result = frw.write_data(df, target_cfg=tgt_cfg, id_=id_, is_snapshot=is_snapshot)
                         write_result_present = True
                         if src_cfg["source_type"] in ["db", "api"]:
-                            file_bm.append_bookmark({
-                                "id": id_,
-                                "history_timestamp": end_date
-                            })
+                            file_bm.append_bookmark({"id": id_, "history_timestamp": end_date})
                         else:
                             for f in read_result['processed_files']:
-                                file_bm.append_bookmark({
-                                    "id": id_,
-                                    "file_name": f
-                                })
+                                file_bm.append_bookmark({"id": id_, "file_name": f})
+                    else:
+                        logger.warning(f"Source {src_name}: No new data found")
+                elif read_result["status"] in ["NO_FILES", "NO_NEW_FILES"]:
+                    logger.warning(f"Source {src_name}: No data or new data found")
+                else:
+                    raise Exception(f"Source {src_name}: Failed to read data - {read_result['error']}")
+
                 if write_result_present == False:
                     write_result = { "status": "failed", "errors": "No new Data Found"}
             except Exception as exc:
                 msg = f"Source {src_name}: Unexpected error - {str(exc)}"
-                logger.error(msg)
+                raise Exception(msg)
             finally:
                 log_entry = {
                         "id": id_,

@@ -1,0 +1,3 @@
+sources:
+  budgetdata:
+    source_gold_config_path: "configs/business_dashboard_configs/budget_gold_config.yaml"

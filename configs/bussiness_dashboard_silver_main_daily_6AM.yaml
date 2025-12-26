@@ -1,0 +1,9 @@
+sources:
+  amf_daily_sales_alix:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_daily_sales_alix_silver_config.yaml"
+  item_follow_details:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_item_follow_details_silver_config.yaml"
+  amf_otif_data:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_otif_data_silver_config.yaml"
+  amf_onhand_pallet_ut_t:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_onhand_pallet_ut_t_silver_config.yaml"

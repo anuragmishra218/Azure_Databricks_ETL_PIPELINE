@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_onhand_sum_expiry: "silver: delta_tables/amf_onhand_sum_expiry/"
+  main: "silver: delta_tables/amf_onhand_sum_expiry/"
 transformation:
   steps:
-    - df["final"] = df["amf_onhand_sum_expiry"].select(
+    - df["final"] = df["main"].select(
       F.col("update_date").alias("UPDATE_DATE"),
       F.col("lotexp").alias("LOTEXP"),
       F.col("item1").alias("ITEM1"),
@@ -52,52 +52,19 @@ id_column: "OnHandExpiryId"
 hash_column_details:
   name: "HashValue"
   columns:
-  - UPDATE_DATE
   - LOTEXP
-  - ITEM1
-  - ITEM_NO
-  - ITEM_NAME
   - SUBINV
   - MAINCAT1
   - SUBCAT1
   - BRAND1
-  - RIYADH_KG
-  - RIYADH_CTR
-  - JEDDAH_KG
-  - JEDDAH_CTR
-  - MADINAH_KG
-  - MADINAH_CTR
-  - QASEEM_KG
-  - QASEEM_CTR
-  - QASTEMP_KG
-  - QASTEMP_CTR
-  - KHAMIS_KG
-  - KHAMIS_CTR
-  - DAMMAM_KG
-  - DAMMAM_CTR
-  - NEWDAMMAM_KG
-  - NEWDAMMAM_CTR
-  - TABUK_KG
-  - TABUK_CTR
-  - GIZAN_KG
-  - GIZAN_CTR
-  - TAIF_KG
-  - TAIF_CTR
-  - HAIL_KG
-  - HAIL_CTR
-  - MAKKAH_KG
-  - MAKKAH_CRT
-  - AHSA_KG
-  - AHSA_CRT
-  - ACS_KG
-  - ACS_CRT
-  - YMF_KG
-  - YMF_CRT
+  - ITEM1
+  - ITEM_NAME
 gold_layer_output:
   path: "dimensions/amf_onhand_sum_expiry/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_ONHAND_SUMM_EXPIRY_ROW"
-primary_keys:
-  - OnHandExpiryId
+primary_keys:  
+  - ITEM_NO 
+  - UPDATE_DATE

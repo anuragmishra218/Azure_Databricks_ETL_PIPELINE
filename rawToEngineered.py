@@ -58,22 +58,51 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                     silver_config["input"]["path"] = f'{raw_layer_path}/{silver_config["input"]["path"]}'
                     silver_config["output"]["path"] = f'{engineered_layer_path}/{silver_config["output"]["path"]}'
 
-                    processor = PipelineProcessor(spark, silver_config, frw, logger, end_date, max_date)
-                    result = processor.run()
-                    result_present = True
-                    if result['status'] in ["SUCCESS", "completed_with_errors"] and result['row_count'] > 0:
-                        file_bm.append_bookmark({
-                                "id": id_,
-                                "history_timestamp": end_date
-                            })
+                    is_snapshot = silver_config.get("is_snapshot", False)
+                    if is_snapshot:
+                        bookmark_mgr = BookmarkManager(spark=spark, bookmark_path=f"{engineered_layer_path}/bookmark/{src_name}_files", logger=logger)
+                        folders = bookmark_mgr.list_folders(silver_config["input"]["path"])
+                        pending = bookmark_mgr.get_unbookmarked_folders(folders)
+                        pending = sorted(pending)
+                        if len(pending) == 0:
+                            logger.warning("No new folders to process...")
+                            result= {'status':"completed_with_errors", "row_count":0, "errors":f"No new folders to process"}
+                        else:
+                            for folder in pending:
+                                logger.info(f"Processing folder {folder}")
+                                sc = silver_config.copy()
+                                sc["input"]["path"] = f'{silver_config["input"]["path"]}/{folder}'
+                                sc["output"]["path"] = f'{silver_config["output"]["path"]}/{folder}'
+                                processor = PipelineProcessor(spark, sc, frw, logger, end_date, max_date)
+                                result = processor.run()
+                                if result['status'] in ["SUCCESS", "completed_with_errors"]:
+                                    if result['row_count'] > 0:
+                                        # Step 3 – Bookmark new folders
+                                        bookmark_mgr.add_bookmarks([folder])
+
+                                        # Optional – Show table
+                                        bookmark_mgr.refresh_bookmark_table()
+                            result_present = True
                     else:
-                        logger.error(f"Error: Could not complete the process for {src_name} due to : {result['errors']}")
+                        processor = PipelineProcessor(spark, silver_config, frw, logger, end_date, max_date)
+                        result = processor.run()
+                        result_present = True
+                        if result['status'] in ["SUCCESS", "completed_with_errors"]:
+                            if result['row_count'] > 0:
+                                file_bm.append_bookmark({
+                                    "id": id_,
+                                    "history_timestamp": end_date
+                                })
+                            else:
+                                logger.warning(f"Source {src_name}: No new record found. No new record written to {silver_config['output']['path']}")
+                        else:
+                            raise Exception(f"Error: Could not complete the process for {src_name} due to : {result['errors']}")
                     
                 else:
                     logger.error(f"Error: silver_config_path is not provided for source {src_name}")
             except Exception as exc:
                 msg = f"Source {src_name}: Unexpected error - {str(exc)}"
-                logger.error(msg)
+                raise Exception(msg)
             finally:
                 log_entry = {
                         "id": id_,

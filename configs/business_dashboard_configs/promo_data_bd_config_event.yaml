@@ -1,0 +1,21 @@
+sources:
+  promo_data_business:
+    source_config:
+      path: "inbound"
+      source_type: file
+      format: xlsx
+      options: 
+        sheet_name: 0
+    target_config:
+      mode: overwrite
+      path: "outbound/promodatabusiness"
+  promocalendar_forecast:
+    source_config:
+      path: "inbound"
+      source_type: file
+      format: xlsx
+      options: 
+        sheet_name: 0
+    target_config:
+      mode: append
+      path: "outbound/promocalendarforecast"

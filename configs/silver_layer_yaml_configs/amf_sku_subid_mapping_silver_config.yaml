@@ -2,15 +2,19 @@ input:
   path: "outbound/delta_tables/amf_sku_subid_mapping"
 output:
   path: "delta_tables/amf_sku_subid_mapping"
-  mode: "overwrite"
+  mode: "append"
 incremental_column: "created_on"
 schema:
-  item_code: string
-  subid: string
+  substitutesparent: string
+  substitutecode: string
+  itemcode: string
+  itemdesc: string
+  origin: string
   created_on: timestamp
 transformations:
+  - 'df = df.withColumn("parent_item_code", F.when(F.col("substitutesparent") == "Parent", F.col("itemcode"))).withColumn("sub_id", F.first("parent_item_code", ignorenulls=True).over(Window.partitionBy("substitutecode"))).drop("parent_item_code")'
+  - "df = df.withColumnRenamed('itemcode','item_code')"
   - "df = df.withColumn('created_on', F.current_timestamp())"
-  - "df = df.withColumnRenamed('subid', 'sub_id')"
   - 'df = trim_cols(df)'
 dq_checks:
   not_null:

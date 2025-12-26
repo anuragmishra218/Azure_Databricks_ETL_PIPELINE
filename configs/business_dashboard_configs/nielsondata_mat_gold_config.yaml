@@ -1,0 +1,31 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  nielsondata: "gold: dimensions/amf_nielsendata/"
+transformation:
+  steps:
+    - 'df["final"] = df["nielsondata"].select("Category","Type","Brand","Market","Data","Matty","Matya","Mat2ya","YTD","Totals")'
+    - 'df["final"] = df["final"].dropDuplicates()'
+  final_result_dataframe: "final"
+id_column: "NeilsenMatDataId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - Matty
+  - Matya
+  - Mat2ya
+gold_layer_output:
+  path: "dimensions/amf_nielsendatamat"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "NielsenDataMat"
+primary_keys:
+  - Category
+  - Type
+  - Market
+  - Data
+  - Brand
+  - Totals
+

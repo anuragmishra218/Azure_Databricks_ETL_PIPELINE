@@ -2,7 +2,7 @@ target_type: dim
 scd_2_applicable: false
 
 sources:
-  promo_calendar: 'gold: dimensions/amf_promo_calendar/'
+  main: 'gold: dimensions/amf_promo_calendar/'
   promo_feature_historical: 'bronze: outbound/delta_tables/amf_promo_feature/'
 
 transformation:
@@ -11,20 +11,21 @@ transformation:
     - 'df["promo_feature_historical"] = df["promo_feature_historical"].filter(F.col("skugroup").isNotNull() & F.col("date").isNotNull())'
     - 'df["promo_feature_historical"] = df["promo_feature_historical"].withColumn("date", F.to_date(F.col("date")) )'
     - 'df["promo_feature_historical"] = df["promo_feature_historical"].select(F.col("date").alias("Date"), F.col("skugroup").alias("SkuGroup"), F.col("retailerpromocount").alias("RetailerPromoCount"), F.col("medianpromodepth").alias("MedianPromoDepth"), F.col("meanpromodepth").alias("MeanPromoDepth"), F.col("branchpromocount").alias("BranchPromoCount"), F.col("created_on").alias("CreatedOn")).withColumn("Date", F.to_timestamp(F.col("Date"))).withColumn("SkuGroup", F.col("SkuGroup").cast("string")).withColumn("MeanPromoDepth", F.col("MeanPromoDepth").cast("double")).withColumn("MedianPromoDepth", F.col("MedianPromoDepth").cast("double")).withColumn("RetailerPromoCount", F.col("RetailerPromoCount").cast("long")).withColumn("BranchPromoCount", F.col("BranchPromoCount").cast("long"))'
+    - 'df["promo_calendar"] = df["main"].withColumn("Retailer",F.when(F.col("Retailer").isNull(), "UNK").otherwise(F.col("Retailer")))'
     - 'df["promo_calendar"] = df["promo_calendar"].withColumn("Date", F.date_trunc("month", F.to_date("WeekStartDate")) )'
+    - 'df["promo_calendar"] = df["promo_calendar"].filter((F.col("RetailerForecastedSalesQTY") != 0) &(F.col("Discount") > 0))'
     - 'df["agg"] = df["promo_calendar"].groupBy("Date", "SkuGroup").agg(F.mean("Discount").alias("MeanPromoDepth"), F.expr("percentile_approx(Discount, 0.5)").alias("MedianPromoDepth"), F.countDistinct("Retailer").alias("RetailerPromoCount"), F.countDistinct("Branch").alias("BranchPromoCount"))'
     - 'df["promo_feature_final"] = df["agg"].select(F.col("Date"), F.col("SkuGroup"), F.col("RetailerPromoCount"), F.col("MedianPromoDepth"), F.col("MeanPromoDepth"), F.col("BranchPromoCount"), F.current_timestamp().alias("CreatedOn"))'
     - 'df["final"] = df["promo_feature_historical"].select(sorted(df["promo_feature_historical"].columns)).union(df["promo_feature_final"].select(sorted(df["promo_feature_final"].columns)))'
 
   final_result_dataframe: final
 
-incremental_column: CreatedOn
+incremental_column: created_on
 id_column: PromoFeatureId
 
 hash_column_details:
   name: HashValue
   columns:
-    - Date
     - SkuGroup
     - RetailerPromoCount
     - MedianPromoDepth

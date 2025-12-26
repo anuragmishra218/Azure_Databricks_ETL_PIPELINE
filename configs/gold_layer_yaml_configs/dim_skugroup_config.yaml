@@ -1,10 +1,11 @@
 target_type: "dim"
 scd_2_applicable: False
 sources:
-  sku_subid_mapping: "silver: delta_tables/amf_sku_subid_mapping/"
+  main: "gold: dimensions/amf_sku_subid_mapping/"
 transformation:
   steps:
-    - 'df["final"] = df["sku_subid_mapping"].withColumnRenamed("sub_id", "SKUGroup")'
+    - 'df["final"] = df["main"].withColumnRenamed("SubId", "SKUGroup")'
+    - 'df["final"] = df["final"].filter("IsCurrent = True")'
     - 'df["final"] = df["final"].dropDuplicates(["SKUGroup"])'
     - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
     - 'df["final"] = df["final"].select(F.col("SKUGroup"),F.col("CreatedOn"))'

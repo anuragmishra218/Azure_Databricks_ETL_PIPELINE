@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_supplier_list: "silver: delta_tables/amf_supplier_list/"
+  main: "silver: delta_tables/amf_supplier_list/"
 transformation:
   steps:
-    - df["final"] = df["amf_supplier_list"].select(
+    - df["final"] = df["main"].select(
       F.col("operatingunitname").alias("Operating_Unit_Name"),
       F.col("vendor_id").alias("VENDOR_ID"),
       F.col("suppliernumber").alias("Supplier_Number"),
@@ -39,9 +39,7 @@ hash_column_details:
   name: "HashValue"
   columns:
   - Operating_Unit_Name
-  - VENDOR_ID
   - Supplier_Number
-  - Site_ID
   - Site_Code
   - SHIP_TO_LOCATION
   - Supplier_Type
@@ -67,12 +65,10 @@ hash_column_details:
   - SUP_SITE_LAST_UPDATE_DATE
 gold_layer_output:
   path: "dimensions/amf_supplier_list/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_AMF_SUPPLIER_LIST"
 primary_keys:
-  - SupplierListId
-
-
-
+  - VENDOR_ID
+  - Site_ID

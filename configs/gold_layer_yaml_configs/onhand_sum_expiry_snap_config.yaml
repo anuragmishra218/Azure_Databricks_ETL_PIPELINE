@@ -1,0 +1,62 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: true
+sources:
+  snapshot_data: "silver: delta_tables/amf_onhand_sum_expiry_snap/"
+  dim_sku_mapping: "gold: dimensions/amf_sku_subid_mapping"
+  dim_sku_group: "gold: dimensions/dim_skugroup"
+  dim_warehouse: "gold: dimensions/dim_warehouse"
+transformation:
+  steps:
+    - df["final"] = df["snapshot_data"].select(
+      F.col("update_date").alias("UPDATE_DATE"),
+      F.col("lotexp").alias("LOTEXP"),
+      F.col("item_no").alias("ITEM_NO"),
+      F.col("item_name").alias("ITEM_NAME"),
+      F.col("riyadh_ctr").alias("RIYADH_CTR"),
+      F.col("jeddah_ctr").alias("JEDDAH_CTR"),
+      F.col("madinah_ctr").alias("MADINAH_CTR"),
+      F.col("qaseem_ctr").alias("QASEEM_CTR"),
+      F.col("qastemp_ctr").alias("QASTEMP_CTR"),
+      F.col("khamis_ctr").alias("KHAMIS_CTR"),
+      F.col("dammam_ctr").alias("DAMMAM_CTR"),
+      F.col("newdammam_ctr").alias("NEWDAMMAM_CTR"),
+      F.col("tabuk_ctr").alias("TABUK_CTR"),
+      F.col("gizan_ctr").alias("GIZAN_CTR"),
+      F.col("taif_ctr").alias("TAIF_CTR"),
+      F.col("hail_ctr").alias("HAIL_CTR"),
+      F.col("makkah_crt").alias("MAKKAH_CRT"),
+      F.col("ahsa_crt").alias("AHSA_CRT"),
+      F.col("acs_crt").alias("ACS_CRT"),
+      F.col("ymf_crt").alias("YMF_CRT"))
+    - 'df["final"] = df["final"].filter(F.col("UPDATE_DATE").isNotNull() & F.col("LOTEXP").isNotNull() & F.col("ITEM_NO").isNotNull())'
+    - 'df["final"] = (df["final"].groupBy(*["UPDATE_DATE", "LOTEXP", "ITEM_NO", "ITEM_NAME"]).agg(*[F.sum(c).alias(c) for c in [c for c in df["final"].columns if c not in ["UPDATE_DATE", "LOTEXP", "ITEM_NO", "ITEM_NAME"]]]))'
+    - df["unpivot"] = df["final"].select(*["UPDATE_DATE", "LOTEXP", "ITEM_NO", "ITEM_NAME"], F.expr(f"stack({len([c for c in df["final"].columns if c not in ["UPDATE_DATE", "LOTEXP", "ITEM_NO", "ITEM_NAME"]])}, " +  ", ".join([f"'{c}', {c}" for c in [c for c in df["final"].columns if c not in ["UPDATE_DATE", "LOTEXP", "ITEM_NO", "ITEM_NAME"]]]) + ") as (BranchOrg, CrtQty)"))
+    - 'df["unpivot"] = df["unpivot"].withColumn("Branch", F.coalesce(F.create_map(*[F.lit(k) for kv in {"RIYADH_CTR": "Riyadh (BP)", "JEDDAH_CTR": "Jeddah", "MADINAH_CTR": "Madeinah", "QASEEM_CTR": "Qassim", "QASTEMP_CTR": "Qastemp", "KHAMIS_CTR": "Khamis Mushait", "DAMMAM_CTR": "Dammam", "NEWDAMMAM_CTR": "New Dammam", "TABUK_CTR": "Tabuk", "GIZAN_CTR": "J(G)izan", "TAIF_CTR": "Taif", "HAIL_CTR": "Hail", "MAKKAH_CRT": "Makkah", "AHSA_CRT": "Ahsa", "ACS_CRT": "Acs", "YMF_CRT": "Ymf"}.items() for k in kv])[F.col("BranchOrg")], F.lit("UNK")))'
+    - 'df["dim_sku_mapping"] = df["dim_sku_mapping"].select("ItemCode", "SubId").filter("IsCurrent = True")'
+    - 'df["dim_sku_group"] = df["dim_sku_group"].select("SKUGroup", "SKUGroupId")'
+    - 'df["unpivot"] = df["unpivot"].join(df["dim_sku_mapping"], F.upper(F.trim(F.col("ITEM_NO"))) == F.upper(F.trim(F.col("ItemCode"))), "left")'
+    - 'df["unpivot"] = df["unpivot"].join(df["dim_sku_group"], F.upper(F.trim(F.col("SubId"))) == F.upper(F.trim(F.col("SKUGroup"))), "left")'
+    - 'df["dim_warehouse"] = df["dim_warehouse"].select("WarehouseName", "WarehouseId")'
+    - 'df["unpivot"] = df["unpivot"].join(df["dim_warehouse"], F.upper(F.trim(F.col("Branch"))) == F.upper(F.trim(F.col("WarehouseName"))), "left")'
+    - 'df["unpivot"] = df["unpivot"].select("ITEM_NO", "ITEM_NAME", "SKUGroup", "SKUGroupId", "LOTEXP", "BranchOrg", "Branch","WarehouseId", "CrtQty", "UPDATE_DATE")'
+  final_result_dataframe: "unpivot"
+id_column: "OnHandExpiryId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - ITEM_NAME
+  - SKUGroup
+gold_layer_output:
+  path: "dimensions/amf_onhand_sum_expiry_snap/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ONHAND_SUMM_EXPIRY_SNAP"
+primary_keys:
+  - ITEM_NO
+  - SKUGroupId
+  - LOTEXP
+  - BranchOrg
+  - Branch
+  - UPDATE_DATE

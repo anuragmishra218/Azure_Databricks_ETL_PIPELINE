@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  skucategorization: "silver: delta_tables/amf_skucategorization/"
+  main: "silver: delta_tables/amf_skucategorization/"
 transformation:
   steps:
-    - df["final"] = df["skucategorization"].select(
+    - df["final"] = df["main"].select(
       F.col("sku").alias("Sku"),
       F.col("description").alias("Description"),
       F.col("category").alias("Category"),
@@ -22,7 +22,7 @@ id_column: "SkuCategorizationId"
 hash_column_details:
   name: "HashValue"
   columns:
-    - Sku
+    
     - Description
     - Category
     - Temperature
@@ -40,4 +40,4 @@ data_warehouse_output:
   schema_name: "EDW"
   table_name: "SkuCategorization"
 primary_keys:
-  - "SkuCategorizationId"
+  - Sku

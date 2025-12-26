@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_item_pipeline: "silver: delta_tables/amf_item_pipeline/"
+  main: "silver: delta_tables/amf_item_pipeline/"
 transformation:
   steps:
-    - df["final"] = df["amf_item_pipeline"].select(
+    - df["final"] = df["main"].select(
       F.col("item_id").alias("ITEM_ID"),
       F.col("item_id1").alias("ITEM_ID1"),
       F.col("itm_dec").alias("ITM_DEC"),
@@ -66,64 +66,17 @@ hash_column_details:
   name: "HashValue"
   columns:
   - ITEM_ID
-  - ITEM_ID1
   - ITM_DEC
-  - ITEM_CODE
   - MAINCAT
-  - MAINCAT1
   - SUBCAT
-  - SUBCAT1
   - BRAND
-  - BRAND1
   - NATION
-  - NATION1
-  - UPDATE_DATE
-  - RIYADH_KG
-  - RIYADH_CTR
-  - JEDDAH_KG
-  - JEDDAH_CTR
-  - DAMMAM_KG
-  - DAMMAM_CTR
-  - OLDDAMMAM_KG
-  - OLDDAMMAM_CTR
-  - KHAMIS_KG
-  - KHAMIS_CTR
-  - MADINA_KG
-  - MADINA_CTR
-  - QASSIM_KG
-  - QASSIM_CTR
-  - QASTEMP_KG
-  - QASTEMP_CTR
-  - TABUK_KG
-  - TABUK_CTR
-  - GIZAN_KG
-  - GIZAN_CTR
-  - TAIF_KG
-  - TAIF_CTR
-  - HAIL_KG
-  - HAIL_CTR
-  - MAKKAH_KG
-  - MAKKAH_CTR
-  - ASHA_KG
-  - ASHA_CTR
-  - SAKAKAH_KG
-  - SAKAKAH_CTR
-  - ROAD_KG
-  - ROAD_CTR
-  - YARD_KG
-  - YARD_CTR
-  - PORT_KG
-  - PORT_CTR
-  - SEA_KG
-  - SEA_CRT
-  - ORD_KG
-  - ORD_CRT
-  - UPDATE_DATETIME
 gold_layer_output:
   path: "dimensions/amf_item_pipeline_row/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_ITEM_PIPELINE_ROW"
 primary_keys:
-  - ItemPipelineRowId
+  - ITEM_CODE
+  - UPDATE_DATE

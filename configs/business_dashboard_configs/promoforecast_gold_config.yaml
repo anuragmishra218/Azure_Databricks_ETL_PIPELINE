@@ -1,0 +1,56 @@
+target_type: "dim"
+scd_2_applicable: false
+
+sources:
+  main: "silver: delta_tables/promo_calendar_forecast/"
+  dim_sku_mapping: "gold: dimensions/amf_sku_subid_mapping"
+  dim_sku_group: "gold: dimensions/dim_skugroup"
+
+transformation:
+  steps:
+    - 'df["promo_calendar"] = (df["main"].withColumnRenamed("week", "FiscalWeek").withColumnRenamed("sku", "SKU").withColumnRenamed("customer", "Customer").withColumnRenamed("branch", "Branch").withColumnRenamed("plannedpromovolumecrt", "PlannedPromoVolumeCRT").withColumnRenamed("actualpromoselloutvolumecrt", "ActualPromoSelloutVolumeCRT").withColumnRenamed("listedpricesar", "ListedPriceSAR").withColumnRenamed("promosellinamountsar", "PromoSellInAmountSAR").withColumnRenamed("discountonsellin", "DiscountOnSellIn").withColumnRenamed("shelfavgsellingpricelast2monthssar", "ShelfAvgSellingPriceLast2MonthsSAR").withColumnRenamed("shelfpromosellingpricesar", "ShelfPromoSellingPriceSAR").withColumnRenamed("created_on", "CreatedOn"))'
+    - 'df["dim_sku_mapping"] = df["dim_sku_mapping"].select("ItemCode", "SubId").filter("IsCurrent = True")'
+    - 'df["dim_sku_group"] = df["dim_sku_group"].select("SKUGroup", "SKUGroupId")'
+    - 'df["promo_calendar"] = df["promo_calendar"].join(df["dim_sku_mapping"], F.upper(F.trim(F.col("SKU"))) == F.upper(F.trim(F.col("ItemCode"))), "left")'
+    - 'df["promo_calendar"] = df["promo_calendar"].join(df["dim_sku_group"], F.upper(F.trim(F.col("SubId"))) == F.upper(F.trim(F.col("SKUGroup"))), "left")'
+    - |
+      df["final"] = df["promo_calendar"].selectExpr(
+          "FiscalWeek",
+          "SKUGroup",
+          "SKUGroupId",
+          "SKU AS ItemCode",
+          "Customer",
+          "Branch",
+          "PlannedPromoVolumeCRT",
+          "ActualPromoSelloutVolumeCRT",
+          "ListedPriceSAR",
+          "PromoSellInAmountSAR",
+          "DiscountOnSellIn",
+          "ShelfAvgSellingPriceLast2MonthsSAR",
+          "ShelfPromoSellingPriceSAR",
+          "CreatedOn"
+      )
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "PromoCalendarId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - "PlannedPromoVolumeCRT"
+    - "ActualPromoSelloutVolumeCRT"
+    - "ListedPriceSAR"
+gold_layer_output:
+  path: "dimensions/promocalendarforecast"
+  mode: "append"
+
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimPromoCalendarForecast"
+
+primary_keys:
+  - "FiscalWeek"
+  - "SKUGroup"
+  - "SKUGroupId"
+  - "ItemCode"
+  - "Customer"
+  - "Branch"

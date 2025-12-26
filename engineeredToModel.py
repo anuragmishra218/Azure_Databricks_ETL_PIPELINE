@@ -24,6 +24,22 @@ bookmark_path = models_layer_path + '/' + 'bookmark'
 
 # COMMAND ----------
 
+def run_read_pipeline(pipeline, max_date, end_date):
+    try:
+        # Run pipeline
+        pipeline.read_sources(start_date=max_date, end_date=end_date)
+        pipeline.apply_transformations()
+        pipeline.create_hash_column()
+        pipeline.scd_type_2_columns()
+        df = pipeline.get_final_dataframe()
+        return df
+    except Exception as exc:
+        import traceback
+        traceback.print_exc()
+        raise exc
+
+# COMMAND ----------
+
 # ---------------------------
 # Pipeline execution
 # ---------------------------
@@ -33,8 +49,7 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
         results = {}
 
         if not sources:
-            logger.warning("No sources found in configuration.")
-            return results
+            raise Exception("No sources found in configuration.")
         
         audit_logger = AuditLogger(spark, log_table_path, logger, pipeline_id, "gold")
         
@@ -42,6 +57,9 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
             try:
                 is_gold_config_created = False
                 is_write_result_created = False
+                pending = None
+                bookmark_mgr = None
+                
                 source_gold_config_path = src_def.get("source_gold_config_path", None)
                 if source_gold_config_path and source_gold_config_path != "":
                     gold_config = yaml_reader.read_yaml(source_gold_config_path)
@@ -51,27 +69,38 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                     if "source_name" not in gold_config:
                         gold_config["source_name"] = src_name
 
+                    
+                    table_name = f'{gold_config["data_warehouse_output"]["schema_name"]}.{gold_config["data_warehouse_output"]["table_name"]}'
                     scd_2_applicable = gold_config["scd_2_applicable"]
                     file_bm = BookmarkHandler(spark, datatype="db", bookmark_path=bookmark_path, source_name=src_name, logger=logger)
                     max_date = file_bm.get_max_history_timestamp()
                     end_date = datetime.now()
+                    end_date_str = end_date.strftime("%Y_%m_%d")
 
-                    pipeline = GoldReader(gold_config, spark, logger, raw_layer_path, engineered_layer_path, models_layer_path)
-                    # Run pipeline
-                    pipeline.read_sources(start_date=max_date, end_date=end_date)
-                    pipeline.apply_transformations()
-                    pipeline.create_hash_column()
-                    pipeline.scd_type_2_columns()
-                    
-                    df = pipeline.get_final_dataframe()                    
-                    primary_keys=gold_config.get("primary_keys", None)
-                    #display(df)
-                    if primary_keys:
-                        df = df.na.drop(subset=primary_keys)
+                    is_snapshot = gold_config.get("is_snapshot", False)
+                    if is_snapshot:
+                        bookmark_mgr = BookmarkManager(spark=spark, bookmark_path=f"{models_layer_path}/bookmark/{src_name}_files", logger=logger)
+                        folders = bookmark_mgr.list_folders(f"{engineered_layer_path}/{gold_config['sources']['snapshot_data'].split(':', 1)[1].strip()}")
+                        pending = bookmark_mgr.get_unbookmarked_folders(folders)
+                        pending = sorted(pending)
+                        if len(pending) == 0:
+                            logger.warning("No new folders to process...")
+                            df = None
+                        else:
+                            logger.info(f"Processing folder: {pending[0]}")
+                            pipeline = GoldReader(gold_config, spark, logger, raw_layer_path, engineered_layer_path, models_layer_path, pending[0])
+                            df = run_read_pipeline(pipeline, max_date, end_date)
+                            for folder in pending[1:]:
+                                logger.info(f"Processing folder: {folder}")
+                                pipeline = GoldReader(gold_config, spark, logger, raw_layer_path, engineered_layer_path, models_layer_path, folder)
+                                df = df.unionByName(run_read_pipeline(pipeline, max_date, end_date))
                     else:
-                        primary_keys = []
-                    row_count = df.count() if df else 0
+                        pipeline = GoldReader(gold_config, spark, logger, raw_layer_path, engineered_layer_path, models_layer_path)
+                        df = run_read_pipeline(pipeline, max_date, end_date) 
 
+                    primary_keys=gold_config.get("primary_keys", None)
+                    row_count = df.count() if df else 0
+                    logger.info(f"row count: {row_count}")
                     if row_count > 0:
 
                         ClientId=dbutils.secrets.get(scope = scopeName, key = "AMFSQLClientId")
@@ -81,20 +110,25 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                         Database=dbutils.secrets.get(scope = scopeName, key = "AMFAzureSQLDatabase")
                         id_column = gold_config.get("id_column", "_id")
                         gold_config["gold_layer_output"]["path"] = f'{models_layer_path}/{gold_config["gold_layer_output"]["path"]}'
-
+                        is_upsert = True
+                        try:
+                            is_upsert = gold_config["gold_layer_output"]["is_upsert"]
+                        except Exception:
+                            pass
+                        
                         if gold_config["gold_layer_output"]["mode"].lower() == "overwrite":
                             df_insert = df
                             df_update = df.limit(0)
                             max_row_id = 0
                         else:
-                            comparator = DeltaTableComparator(spark, logger, scd_2_applicable, id_column)                        
+                            comparator = DeltaTableComparator(spark, logger, scd_2_applicable, id_column, is_upsert)                        
                             df_insert, df_update, max_row_id = comparator.compare_and_prepare(df1=df, df2_path=gold_config["gold_layer_output"]["path"], primary_keys=primary_keys, hash_column=gold_config.get("hash_column_details", {}).get("name", None))
 
                         if scd_2_applicable:
                             df_insert = df_insert.unionByName(df_update)
 
                         try:
-                            df_insert = df_insert.repartition(200)
+                            df_insert = df_insert.coalesce(200)
                         except Exception:
                             pass
 
@@ -109,7 +143,8 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                         if sql_ingestion:
                             sql_client = AzureSQLClient(spark, Hostname, Database, TenantId, ClientId, ClientApplicationSecret, logger)
                             sql_writer = GoldSQLWriter(spark, logger, sql_client)
-                            sql_result = sql_writer.write_to_gold(df_insert, df_update, f"{gold_config["data_warehouse_output"]["schema_name"]}.{gold_config["data_warehouse_output"]["table_name"]}", gold_config.get("primary_keys"), scd_2_applicable, gold_config["gold_layer_output"]["mode"].lower())
+                            
+                            sql_result = sql_writer.write_to_gold(df_insert, df_update, table_name, gold_config.get("primary_keys"), scd_2_applicable, gold_config["gold_layer_output"]["mode"].lower())
                             logger.info(f"sql_result: {sql_result}")
                         else:
                             sql_result = {"status": "SUCCESS"}
@@ -117,29 +152,32 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                             
                         if sql_result["status"] == "SUCCESS":
                             writer = GoldDeltaWriter(spark, logger)
-                            result = writer.write_to_gold(df_insert, df_update, gold_config["gold_layer_output"]["path"], gold_config.get("primary_keys", []), scd_2_applicable, gold_config["gold_layer_output"]["mode"].lower())
+                            table_path = gold_config["gold_layer_output"]["path"]
+                            result = writer.write_to_gold(df_insert, df_update, table_path, gold_config.get("primary_keys", []), scd_2_applicable, gold_config["gold_layer_output"]["mode"].lower())
                             if result["status"] == "SUCCESS":
                                 logger.info(f"SUCCESSfully ingested data to Gold layer for {src_name}")
                                 if file_bm is not None:
                                     try:
                                         file_bm.append_bookmark({"id": id_, "history_timestamp": end_date})
+                                        if is_snapshot:
+                                            bookmark_mgr.add_bookmarks(pending)
                                     except Exception:
-                                        logger.warning("Failed to append bookmark after SUCCESSful ingestion.")
-                                        raise
+                                        raise Exception("Failed to append bookmark after SUCCESSful ingestion.")
                                 else:
                                     raise Exception("Failed to append bookmark as bookmark object is None.")
                             else:
-                                logger.info(f"Rollback result: {sql_writer._rollback_transaction()}")
+                                logger.info(f"Rollback result: {sql_writer._rollback_transaction(table_name)}")
                             is_write_result_created = True
                         else:
-                            logger.error(f"Error: Could not complete the process for {src_name}: {sql_result["message"]}")
+                            raise Exception(f"Error: Could not complete the process for {src_name}: {sql_result["message"]}")
                     else:
-                        logger.error(f"Error: Could not complete the process for {src_name}")
+                        logger.warning(f"Error: Row count is 0 for {src_name}")
                 else:
-                    logger.error(f"Error: source_gold_config_path is not provided for source {src_name}")
+                    raise Exception(f"Error: source_gold_config_path is not provided for source {src_name}")
             except Exception as exc:
                 msg = f"Source {src_name}: Unexpected error - {str(exc)}"
                 logger.error(msg)
+                raise Exception(msg)
             finally:
                 if is_gold_config_created:
                     source_names = gold_config["sources"]
@@ -151,7 +189,7 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                         "target_write_path": gold_config["gold_layer_output"]["path"] if is_gold_config_created else None,
                         "target_mode": gold_config["gold_layer_output"]["mode"] if is_gold_config_created else None,
                         "schema_name": gold_config["data_warehouse_output"]["schema_name"] if is_gold_config_created else None,
-                        "table_name": gold_config["data_warehouse_output"]["table_name"] if is_gold_config_created else None,
+                        "table_name": f'{gold_config["data_warehouse_output"]["schema_name"]}.{gold_config["data_warehouse_output"]["table_name"]}' if is_gold_config_created else None,
                         "target_type": gold_config["target_type"] if is_gold_config_created else None,
                         "scd_2_applicable": str(gold_config["scd_2_applicable"]) if is_gold_config_created else None,
                         "status": result["status"] if is_write_result_created else "failed",
@@ -160,6 +198,7 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger, log_t
                         "comment": result['message'] if is_write_result_created else None
                     }
                 audit_logger.log(log_entry)
+            
     except Exception as exc:
         msg = f"Source {src_name}: Unexpected error - {exc}"
         logger.error(msg)

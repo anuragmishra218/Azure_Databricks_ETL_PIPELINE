@@ -1,11 +1,12 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_customer_list: "silver: delta_tables/amf_customer_list/"
+  main: "silver: delta_tables/amf_customer_list/"
 transformation:
   steps:
-    - df["final"] = df["amf_customer_list"].select(
+    - df["final"] = df["main"].select(
       F.col("cust_account_id").alias("CUST_ACCOUNT_ID"),
+      F.col("customer_name").alias("CUSTOMER_NAME"),
       F.col("customer_number").alias("CUSTOMER_NUMBER"),
       F.col("org_id").alias("ORG_ID"),
       F.col("org_name").alias("ORG_NAME"),
@@ -23,6 +24,7 @@ transformation:
       F.col("lgt_latitude").alias("LGT_LATITUDE"),
       F.col("lgt_longitude").alias("LGT_LONGITUDE"),
       F.col("last_update_date").alias("LAST_UPDATE_DATE"))
+    - 'df["final"] = df["final"].withColumn("rn", F.row_number().over(Window.partitionBy("CUSTOMER_NUMBER").orderBy(F.col("LAST_UPDATE_DATE").desc()))).filter(F.col("rn") == 1).drop("rn")'
   final_result_dataframe: "final"
 incremental_column: "created_on"
 id_column: "CustomerListId"
@@ -31,6 +33,7 @@ hash_column_details:
   columns:
   - CUST_ACCOUNT_ID
   - CUSTOMER_NUMBER
+  - CUSTOMER_NAME
   - ORG_ID
   - ORG_NAME
   - CLASSIFIED
@@ -46,7 +49,6 @@ hash_column_details:
   - COUNTRY
   - LGT_LATITUDE
   - LGT_LONGITUDE
-  - LAST_UPDATE_DATE
 gold_layer_output:
   path: "dimensions/amf_customer_list/"
   mode: "append"
@@ -54,11 +56,4 @@ data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_AMF_CUSTOMER_LIST"
 primary_keys:
-  - CUST_ACCOUNT_ID
-  - ORG_ID
-  - PARTY_ID
-  - PARTY_SITE_ID
-  - SITE_USE_ID
-
-
-
+  - CUSTOMER_NUMBER

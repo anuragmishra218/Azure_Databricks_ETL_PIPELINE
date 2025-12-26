@@ -44,7 +44,7 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger):
 
         i = 1
         logger.info(f"Starting Alert processing")
-        query_main = f"SELECT * FROM {main_function}({config_dict.get("accuracy_threshold", None)}, {config_dict.get("confidence_threshold", None)})"
+        query_main = f"SELECT * FROM {main_function}({config_dict.get("accuracy_threshold", 0.85)}, {config_dict.get("confidence_threshold", 0.75)}, {config_dict.get("rolling_threshold", 0.65)}, {config_dict.get("risk_volume_threshold", 0.50)})"
         query_market = f"SELECT * FROM {market_share_function}()"
         try:
             fact_query_result = sql_client.fetch(query=query_main)
@@ -57,13 +57,10 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger):
                 first_day_current_month = current_date.replace(day=1)
 
                 # Compute target months
-                target_month_plus_3 = first_day_current_month + relativedelta(months=3)
                 target_month_minus_8 = first_day_current_month - relativedelta(months=12)
 
                 # Filter DataFrame for only those two month values
-                df_final = df_final.filter(
-                    (F.col("FirstDateOfMonth") <= F.lit(target_month_plus_3)) &
-                    (F.col("FirstDateOfMonth") >= F.lit(target_month_minus_8))
+                df_final = df_final.filter((F.col("FirstDateOfMonth") >= F.lit(target_month_minus_8))
                 ).dropna(subset=["DimensionValue"])
             else:
                 raise Exception(f"Error fetching data from SQL: {fact_query_result['error']}")
@@ -75,11 +72,26 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger):
             if ms_query_result["status"] == "SUCCESS":
                 df_ms = ms_query_result["dataframe"]
                 df_ms = df_ms.filter(df_ms["MarketSharePct"] > config_dict.get("market_share_threshold", 0.2))
-                #display(df_ms)
             else:
                 raise Exception(f"Error fetching data from SQL: {ms_query_result['error']}")
         except Exception as e:
             raise
+
+        if df_final is None or df_ms is None:
+            raise Exception("No data found in SQL.")
+
+        new_alerts_df = calculate_forecast_alerts(df_final.toPandas(), column_map = {"forecast": config_dict.get("forecast", None), "skugroup": config_dict.get("sku_column", None),"salesmonth": config_dict.get("date_column", None)}, threshold=config_dict.get("new_rules_threshold", 25), logger=logger)
+
+        new_alerts_df = spark.createDataFrame(new_alerts_df)
+        new_alerts_df = new_alerts_df.withColumn("element", F.lit(None).cast("string"))
+        new_alerts_df = new_alerts_df.withColumn("dimension", F.lit(None).cast("string"))
+        new_alerts_df = new_alerts_df.withColumn("alert_info", F.to_json("alert_info"))
+
+        # logger.info(f"Alert count: {new_alerts_df.count()}")
+        # logger.info(f"Alert Threshold: {config_dict.get('new_rules_threshold', 25)}")
+        # logger.info(f"Distinct SKUGroup Count : {new_alerts_df.select('SKUGroup').distinct().count()}")
+        # display(new_alerts_df.groupBy("SKUGroup", "alert_sub_category").count())
+
 
         for dim in dimensions:
             logger.info(f"Calculation Alerts for Dimension : {dim}")
@@ -87,7 +99,6 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger):
             df_ms_temp = df_ms.filter(F.lower(df_ms["DimensionType"]) == dim)
 
             df_fact = df_final_temp.join(df_ms_temp, df_final_temp["DimensionValue"] == df_ms_temp["ElementName"], "inner")
-            
             df_fact_pandas = df_fact.toPandas()
             rule_engine = RuleAndNotificationPandas(df_fact=df_fact_pandas, config=config_dict, dimension_column="DimensionValue")
             alerts_df = rule_engine.get_rules()
@@ -105,9 +116,16 @@ def run_pipeline(spark: SparkSession, config_dict: Dict[str, Any], logger):
             if not output:
                 raise Exception("No output found in configuration.")
 
-            df_result = rank_alerts_by_severity(df_result, logger)
+            # display(df_result)
+            # display(new_alerts_df)
 
-            write_result = sql_client.insert(df=df_result, table=f'{output.get("schema_name","DBO")}.{output.get("table_name", "AlertNotifications")}', mode="overwrite")
+            df_all = df_result.unionByName(new_alerts_df)
+
+            write_result = sql_client.insert(df=df_all, table=f'{output.get("schema_name","DBO")}.{output.get("table_name", "AlertNotifications")}All', mode="overwrite")
+
+            df_alerts = rank_alerts_by_severity(df_result, logger)
+
+            write_result = sql_client.insert(df=df_alerts, table=f'{output.get("schema_name","DBO")}.{output.get("table_name", "AlertNotifications")}', mode="overwrite")
 
             if write_result["status"] == "SUCCESS":
                 logger.info(f"Alerts written to {output.get('schema_name')}.{output.get('table_name')}")

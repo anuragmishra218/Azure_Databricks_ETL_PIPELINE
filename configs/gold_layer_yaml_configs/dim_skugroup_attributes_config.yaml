@@ -2,83 +2,67 @@ target_type: "dim"
 scd_2_applicable: True
 sources:
   df_sku: "gold: dimensions/dim_skugroup"
-  df_product: "gold: dimensions/dim_product"
+  main: "gold: dimensions/dim_product"
   df_fact_sales: "gold: facts/amf_daily_sales_daily"
 transformation:
   steps:
-    - 'df["df_prod_sales"] = df["df_product"]
-          .join(df["df_fact_sales"], df["df_product"].SKUCode == df["df_fact_sales"].OrderedItem, "left")
-          .groupBy("SKUGroupId", "SKUCode", "MainCategory", "SubCategory", "Description", "CutFormat", "IsActive")
-          .agg(F.sum("SalesAmount").alias("TotalSalesAmount"))'
 
-    - 'df["df_sku_count"] = df["df_prod_sales"]
-          .groupBy("SKUGroupId")
-          .agg(F.countDistinct("SKUCode").alias("sku_count"), 
-              F.first("Description").alias("single_desc"))'
+    # 0️⃣ prepare current product rows & normalize SKUCode
+    - 'df["df_product_curr"] = df["main"].filter("IsCurrent = True").withColumn("SKUCode", F.upper(F.trim(F.regexp_replace(F.col("SKUCode"), r"[\u0000-\u001F\u007F-\u009F\u00A0\u200B\uFEFF\u202A-\u202E]", "")))).drop("SKUGroup").cache()'
 
-    - 'df["df_sku_with_desc"] = df["df_sku"]
-          .join(df["df_sku_count"], "SKUGroupId", "left")
-          .withColumn("SKUGroupDescription", 
-                      F.when(F.col("sku_count") > 1, F.col("SKUGroup"))
-                      .otherwise(F.col("single_desc")))' 
+    # 0️⃣.1 prepare sales aggregated
+    - 'df["df_fact_sales"] = df["df_fact_sales"].withColumn("OrderedItem", F.upper(F.trim(F.regexp_replace(F.col("OrderedItem"), r"[\u0000-\u001F\u007F-\u009F\u00A0\u200B\uFEFF\u202A-\u202E]", "")))) ; df["df_sales_agg"] = df["df_fact_sales"].groupBy(F.col("OrderedItem").alias("SKUCode")).agg(F.sum("SalesAmount").alias("TotalSalesAmount")).cache()'
 
-    - 'df["df_maincat"] = df["df_prod_sales"]
-          .groupBy("SKUGroupId", "MainCategory")
-          .agg(F.countDistinct("SKUCode").alias("maincat_count"),
-              F.sum("TotalSalesAmount").alias("total_sales"))
-          .withColumn("rank", F.row_number().over(Window.partitionBy("SKUGroupId")
-                                                  .orderBy(F.desc("maincat_count"), F.desc("total_sales"))))
-          .filter(F.col("rank") == 1)
-          .select("SKUGroupId", F.col("MainCategory").alias("skugroupProductCategory"))'
+    # 1️⃣ attach TotalSalesAmount
+    - 'df["df_prod_with_sales"] = df["df_product_curr"].join(df["df_sales_agg"], "SKUCode", "left").withColumn("TotalSalesAmount", F.coalesce(F.col("TotalSalesAmount"), F.lit(0))).drop("SKUGroup").cache()'
 
-    - 'df["df_subcat"] = df["df_prod_sales"]
-          .join(df["df_maincat"].withColumnRenamed("skugroupProductCategory", "MainCategory"),
-                ["SKUGroupId", "MainCategory"], "inner")
-          .groupBy("SKUGroupId", "MainCategory", "SubCategory", "CutFormat")
-          .agg(F.countDistinct("SKUCode").alias("subcat_count"), 
-              F.sum("TotalSalesAmount").alias("total_sales"))'
+    # 1️⃣.1 counts
+    - 'df["df_prod_counts"] = df["df_product_curr"].groupBy("SKUGroupId").agg(F.count("*").alias("record_count"), F.countDistinct(F.when(F.col("SKUCode").isNotNull(), F.col("SKUCode"))).alias("sku_nonnull_count")).drop("SKUGroup")'
 
-    - 'df["df_subcat_ranked"] = df["df_subcat"]
-          .withColumn("rank", F.row_number().over(Window.partitionBy("SKUGroupId")
-                                                  .orderBy(F.desc("subcat_count"), F.desc("total_sales"))))
-          .filter(F.col("rank") == 1)
-          .select("SKUGroupId", 
-                  F.col("SubCategory").alias("skugroupProductSubCategory"),
-                  F.col("CutFormat").alias("CutFormat"))'
+    # 1️⃣.2 representative SKU
+    - 'df["df_rep_sku"] = df["df_prod_with_sales"].filter(F.col("SKUCode").isNotNull()).withColumn("rn", F.row_number().over(Window.partitionBy("SKUGroupId").orderBy(F.desc("TotalSalesAmount"), F.asc("SKUCode")))).filter("rn = 1").select("SKUGroupId", F.col("SKUCode").alias("rep_SKUCode"), F.col("SkuCatDescription").alias("rep_SkuCatDescription")).drop("SKUGroup").cache()'
 
-    # 👇 NEW STEP for IsActive logic
-    - 'df["df_active_status"] = df["df_prod_sales"]
-          .groupBy("SKUGroupId")
-          .agg(F.max(F.when(F.col("IsActive") == "Active", 1).otherwise(0)).alias("has_active"))
-          .withColumn("IsActive", 
-                      F.when(F.col("has_active") == 1, F.lit("Active"))
-                      .otherwise(F.lit("Inactive")))
-          .select("SKUGroupId", "IsActive")'
+    # 1️⃣.3 SKU map — drop internal SKUGroup before outputting
+    - 'df["df_sku_map"] = df["df_prod_counts"].join(df["df_rep_sku"], "SKUGroupId", "left").join(df["df_sku"][["SKUGroupId","SKUGroup"]], "SKUGroupId", "right").withColumn("SKUCode", F.when(F.col("sku_nonnull_count") == 0, None).otherwise(F.col("rep_SKUCode"))).withColumn("SKUGroupDescription", F.when(F.col("sku_nonnull_count") == 0, None).otherwise(F.col("rep_SkuCatDescription"))).withColumn("Description", F.when(F.col("sku_nonnull_count") == 0, F.col("SKUGroup")).when(F.col("record_count") == 1, F.col("SKUGroup")).otherwise(F.col("rep_SkuCatDescription"))).withColumn("SKUGroupCode", F.when(F.col("sku_nonnull_count") == 0, F.col("SKUGroup")).when(F.col("record_count") == 1, F.col("rep_SKUCode")).otherwise(F.col("SKUGroup"))).select("SKUGroupId","SKUGroup","SKUCode","SKUGroupDescription","Description","SKUGroupCode")'
 
-    - 'df["df_final"] = df["df_sku_with_desc"]
-          .join(df["df_maincat"], "SKUGroupId", "left")
-          .join(df["df_subcat_ranked"], "SKUGroupId", "left")
-          .join(df["df_active_status"], "SKUGroupId", "left")
-          .select("SKUGroupId", "SKUGroup", "SKUGroupDescription", 
-                  "skugroupProductCategory", "skugroupProductSubCategory", 
-                  "CutFormat", "IsActive")'
+    # 2️⃣ main category
+    - 'df["df_maincat_stats"] = df["df_prod_with_sales"].filter(F.col("SkuCatMainCategory").isNotNull()).groupBy("SKUGroupId","SkuCatMainCategory").agg(F.countDistinct(F.when(F.col("SKUCode").isNotNull(), F.col("SKUCode"))).alias("main_cnt"), F.sum("TotalSalesAmount").alias("main_sales")).withColumn("rank", F.row_number().over(Window.partitionBy("SKUGroupId").orderBy(F.desc("main_cnt"), F.desc("main_sales"), F.asc("SkuCatMainCategory")))).filter("rank = 1").select(F.col("SKUGroupId"), F.col("SkuCatMainCategory").alias("SKUGroupProductCategory")).drop("SKUGroup")'
 
-    - 'df["df_final"] = df["df_final"].dropDuplicates(["SKUGroup"])'
+    # 3️⃣ subcategory
+    - 'df["df_subcat_stats_raw"] = df["df_prod_with_sales"].join(df["df_maincat_stats"].withColumnRenamed("SKUGroupProductCategory","SkuCatMainCategory_sel"), "SKUGroupId", "inner").filter((F.col("SkuCatMainCategory") == F.col("SkuCatMainCategory_sel")) & F.col("SkuCatSubCategory").isNotNull()).groupBy("SKUGroupId","SkuCatSubCategory").agg(F.countDistinct(F.when(F.col("SKUCode").isNotNull(), F.col("SKUCode"))).alias("sub_cnt"), F.sum("TotalSalesAmount").alias("sub_sales")).withColumn("rank", F.row_number().over(Window.partitionBy("SKUGroupId").orderBy(F.desc("sub_cnt"), F.desc("sub_sales"), F.asc("SkuCatSubCategory")))).filter("rank = 1").select("SKUGroupId", F.col("SkuCatSubCategory").alias("SKUGroupProductSubCategory")).drop("SKUGroup")'
 
-    - 'df["df_final"] = df["df_final"].withColumn("CreatedOn", F.current_timestamp())'
+    # 3️⃣.1 representative row for full attributes
+    - 'df["df_sub_rep"] = df["df_prod_with_sales"].join(df["df_maincat_stats"].withColumnRenamed("SKUGroupProductCategory","SkuCatMainCategory_sel"), "SKUGroupId", "inner").join(df["df_subcat_stats_raw"].withColumnRenamed("SKUGroupProductSubCategory","SkuCatSubCategory_sel"), "SKUGroupId", "inner").filter((F.col("SkuCatMainCategory") == F.col("SkuCatMainCategory_sel")) & (F.col("SkuCatSubCategory") == F.col("SkuCatSubCategory_sel"))).withColumn("rn", F.row_number().over(Window.partitionBy("SKUGroupId").orderBy(F.desc("TotalSalesAmount"), F.asc("SKUCode")))).filter("rn = 1").select("SKUGroupId", F.col("SkuCatCutFormat").alias("CutFormat"), F.col("SkuCatTemperatureType").alias("SKUGroupTemperatureType"), F.col("SkuCatProductType").alias("SKUGroupProductType"), F.col("SkuCatBrand").alias("SKUGroupBrand"), F.col("SkuCatOriginCountry").alias("SKUGroupOriginCountry"), F.col("SkuCatSupplier").alias("SKUGroupSupplier")).drop("SKUGroup")'
+
+    # 4️⃣ Active status
+    - 'df["df_active_status"] = df["df_product_curr"].groupBy("SKUGroupId").agg(F.max(F.when(F.col("IsActive") == "Active", 1).otherwise(0)).alias("has_active")).withColumn("IsActive", F.when(F.col("has_active") == 1, "Active").otherwise("Inactive")).select("SKUGroupId","IsActive").drop("SKUGroup")'
+
+    # 5️⃣ ItemType
+    - 'df["df_itemtype"] = df["df_product_curr"].withColumn("rn", F.row_number().over(Window.partitionBy("SKUGroupId").orderBy(F.asc("SKUCode")))).filter("rn = 1").select("SKUGroupId", F.col("ItemType").alias("SkuGroupItemType")).drop("SKUGroup")'
+
+    # 6️⃣ final merge (NO AMBIGUOUS COLUMNS ANYWHERE)
+    - 'df["df_final"] = df["df_sku"].dropDuplicates(["SKUGroupId"]).select("SKUGroupId","SKUGroup").join(df["df_sku_map"].drop("SKUGroup"), "SKUGroupId", "left").join(df["df_maincat_stats"], "SKUGroupId", "left").join(df["df_subcat_stats_raw"], "SKUGroupId", "left").join(df["df_sub_rep"], "SKUGroupId", "left").join(df["df_active_status"], "SKUGroupId", "left").join(df["df_itemtype"], "SKUGroupId", "left").withColumn("CreatedOn", F.current_timestamp()).select("SKUGroupId","SKUGroup","SKUGroupDescription","SKUGroupProductCategory","SKUGroupProductSubCategory","CutFormat","SKUGroupTemperatureType","SKUGroupProductType","SKUGroupBrand","SKUGroupOriginCountry","SKUGroupSupplier","IsActive","SKUCode","SKUGroupCode","CreatedOn","SkuGroupItemType")'
+
   final_result_dataframe: "df_final"
 incremental_column: "created_on"
 id_column: "SKUGroupAttrId"
 hash_column_details:
   name: "HashValue"
   columns:
+    - SKUCode
     - SKUGroupDescription
-    - skugroupProductCategory
-    - skugroupProductSubCategory
+    - SKUGroupProductCategory
+    - SKUGroupProductSubCategory
     - IsActive
     - CutFormat
+    - SKUGroupTemperatureType
+    - SKUGroupProductType
+    - SKUGroupBrand
+    - SKUGroupOriginCountry
+    - SKUGroupSupplier
+    - SKUGroupItemType
 gold_layer_output:
-  path: "dimensions/amf_sku_group_attributes/"
+  path: "dimensions/amf_sku_group_attributes"
   mode: "append"
 data_warehouse_output:
   schema_name: "EDW"

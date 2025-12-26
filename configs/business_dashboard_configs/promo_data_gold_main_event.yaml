@@ -1,0 +1,5 @@
+sources:
+  promodataforecast:
+    source_gold_config_path: "configs/business_dashboard_configs/promoforecast_gold_config.yaml"
+  promodatabusiness:
+    source_gold_config_path: "configs/business_dashboard_configs/promobusiness_gold_config.yaml"

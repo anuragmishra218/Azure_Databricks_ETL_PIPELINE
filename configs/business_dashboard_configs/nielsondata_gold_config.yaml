@@ -1,0 +1,44 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  nielsondata: "bronze: outbound/nielsendata"
+transformation:
+  steps:
+    - 'df["final"] = df["nielsondata"].select(
+      F.col("category").alias("Category"),
+      F.col("type").alias("Type"),
+      F.col("brand").alias("Brand"),
+      F.col("market").alias("Market"),
+      F.col("data").alias("Data"),
+      F.col("mat_ty").alias("Matty"),
+      F.col("mat_ya").alias("Matya"),
+      F.col("mat_2ya").alias("Mat2ya"),
+      F.col("ytd").alias("YTD"),
+      F.col("totals").alias("Totals"),
+      F.col("attribute_date").alias("Attributes"),
+      F.col("value").alias("Value"))'
+  final_result_dataframe: "final"
+id_column: "NeilsenDataId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - Value
+gold_layer_output:
+  path: "dimensions/amf_nielsendata"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "NielsenData"
+primary_keys:
+  - Attributes
+  - Category
+  - Type
+  - Market
+  - Data
+  - Matty
+  - Matya
+  - Mat2ya
+  - Brand
+  - Totals
+

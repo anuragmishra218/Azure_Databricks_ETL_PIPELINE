@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: False
 sources:
-  sku_segmentation: "gold: facts/fact_sales_monthly/"
+  main: "gold: facts/fact_sales_monthly/"
 transformation:
   steps:  
-    - 'df["final"] = df["sku_segmentation"].select("FirstDateOfMonth", "SKUGroupId", "WarehouseId", "ChannelGroupId", "SalesWgtMonth", "SalesAmountMonth")'
+    - 'df["final"] = df["main"].select("FirstDateOfMonth", "SKUGroupId", "WarehouseId", "ChannelGroupId", "SalesQtyCartonMonth", "SalesAmountMonth")'
     - 'df["final"] = df["final"].withColumn("SKUGroupId", F.col("SKUGroupId").cast(T.IntegerType()))'
     - 'df["final"] = df["final"].withColumn("WarehouseId", F.col("WarehouseId").cast(T.IntegerType()))'
     - 'df["final"] = df["final"].withColumn("FirstDateOfMonth", F.to_date("FirstDateOfMonth"))'
@@ -14,11 +14,11 @@ transformation:
     - 'df["start_month"] = df["this_month_start"] - relativedelta(months=12)'
     - 'df["end_month"] = df["this_month_start"] - relativedelta(months=1)'
     - 'df["filtered"] = df["final"].filter((F.col("FirstDateOfMonth") >= F.lit(df["start_month"])) & (F.col("FirstDateOfMonth") <= F.lit(df["end_month"])))'
-    - 'df["monthly_sales"] = df["filtered"].groupBy("SKUGroupId", "FirstDateOfMonth").agg(F.sum("SalesWgtMonth").alias("SalesWgtMonth"))'
-    - 'df["xyz_df"] = df["monthly_sales"].groupBy("SKUGroupId").agg(F.mean("SalesWgtMonth").alias("mean_sales"), F.stddev("SalesWgtMonth").alias("std_sales"))'
+    - 'df["monthly_sales"] = df["filtered"].groupBy("SKUGroupId", "FirstDateOfMonth").agg(F.sum("SalesQtyCartonMonth").alias("SalesQtyCartonMonth"))'
+    - 'df["xyz_df"] = df["monthly_sales"].groupBy("SKUGroupId").agg(F.mean("SalesQtyCartonMonth").alias("mean_sales"), F.stddev("SalesQtyCartonMonth").alias("std_sales"))'
     - 'df["xyz_df"] = df["xyz_df"].fillna({"mean_sales": 0, "std_sales": 0})'
     - 'df["xyz_df"] = df["xyz_df"].withColumn("CoV", F.when(F.col("mean_sales") > 0, F.col("std_sales") / F.col("mean_sales")).otherwise(0))'
-    - 'df["xyz_df"] = df["xyz_df"].withColumn("XYZ_Class", F.when(F.col("mean_sales") == 0, F.lit("Z")).when(F.col("CoV") <= F.lit(0.3), F.lit("X")).when(F.col("CoV") <= F.lit(1.0), F.lit("Y")).otherwise(F.lit("Z")))'
+    - 'df["xyz_df"] = df["xyz_df"].withColumn("XYZ_Class", F.when(F.col("CoV") == 0, F.lit("Z")).when(F.col("CoV") <= F.lit(0.3), F.lit("X")).when(F.col("CoV") <= F.lit(1.0), F.lit("Y")).otherwise(F.lit("Z")))'
     - 'df["xyz_df"] = df["xyz_df"].select("SKUGroupId", "mean_sales", "std_sales", "CoV", "XYZ_Class")'
     - 'df["abc_df"] = df["filtered"].groupBy("SKUGroupId").agg(F.sum("SalesAmountMonth").alias("TotalSales12M"))'
     - 'df["abc_df"] = df["abc_df"].fillna({"TotalSales12M": 0})'
@@ -50,7 +50,7 @@ gold_layer_output:
   mode: "append"
 data_warehouse_output:
   schema_name: "EDW"
-  table_name: "SkuSegmentation"
+  table_name: "DimSkuSegmentation"
 primary_keys:
   - SKUGroupId
 

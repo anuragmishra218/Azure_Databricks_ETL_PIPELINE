@@ -1,0 +1,18 @@
+sources:
+  feedback_mechanism_national:
+    source_config:
+      query: "SELECT * FROM [EDW].[vw_Feedback_Mechanism_National]"
+    target_config:
+      path: "azure_sql_tables/feedback_mechanism_national"
+      mode: "overwrite"
+      options:
+        merge_schema: true
+  feedback_mechanism_branch:
+    source_config:
+      query: "SELECT * FROM [EDW].[vw_Feedback_Mechanism_Branch]"
+    target_config:
+      path: "azure_sql_tables/feedback_mechanism_branch"
+      mode: "overwrite"
+      options:
+        merge_schema: true
+        partition_by: "Branch"

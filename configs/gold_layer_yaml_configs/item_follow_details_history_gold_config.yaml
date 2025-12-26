@@ -1,0 +1,88 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  main: "silver: delta_tables/amf_item_follow_details_history/"
+transformation:
+  steps:
+    - df["final"] = df["main"].select(
+      F.col("item_id").alias("ITEM_ID"),
+      F.col("itm_dec").alias("ITM_DEC"),
+      F.col("item_code").alias("ITEM_CODE"),
+      F.col("abcclass").alias("ABCCLASS"),
+      F.col("brclass").alias("BRCLASS"),
+      F.col("maincat").alias("MAINCAT"),
+      F.col("maincat1").alias("MAINCAT1"),
+      F.col("subcat").alias("SUBCAT"),
+      F.col("subcat1").alias("SUBCAT1"),
+      F.col("brand").alias("BRAND"),
+      F.col("brand1").alias("BRAND1"),
+      F.col("nation").alias("NATION"),
+      F.col("nation1").alias("NATION1"),
+      F.col("org_id").alias("ORG_ID"),
+      F.col("branch").alias("BRANCH"),
+      F.col("cat_id").alias("CAT_ID"),
+      F.col("onhand_kg").alias("ONHAND_KG"),
+      F.col("aglity_kg").alias("AGLITY_KG"),
+      F.col("dam_kg").alias("DAM_KG"),
+      F.col("phy_kg").alias("PHY_KG"),
+      F.col("phy_crt").alias("PHY_CRT"),
+      F.col("onsea_kg").alias("ONSEA_KG"),
+      F.col("onroad_kg").alias("ONROAD_KG"),
+      F.col("yard_kg").alias("YARD_KG"),
+      F.col("port_kg").alias("PORT_KG"),
+      F.col("plan_kg").alias("PLAN_KG"),
+      F.col("plan_crt").alias("PLAN_CRT"),
+      F.col("onhand_crt").alias("ONHAND_CRT"),
+      F.col("aglity_crt").alias("AGLITY_CRT"),
+      F.col("dam_crt").alias("DAM_CRT"),
+      F.col("for_qty").alias("FOR_QTY"),
+      F.col("for_sqty").alias("FOR_SQTY"),
+      F.col("onsea_crt").alias("ONSEA_CRT"),
+      F.col("onroad_crt").alias("ONROAD_CRT"),
+      F.col("yard_crt").alias("YARD_CRT"),
+      F.col("port_crt").alias("PORT_CRT"),
+      F.col("branch_crt").alias("BRANCH_CRT"),
+      F.col("branch_kg").alias("BRANCH_KG"),
+      F.col("saleqty_crt").alias("SALEQTY_CRT"),
+      F.col("salesqty_kg").alias("SALESQTY_KG"),
+      F.col("avgqty_crt").alias("AVGQTY_CRT"),
+      F.col("avgqty_kg").alias("AVGQTY_KG"),
+      F.col("kingdom").alias("KINGDOM"),
+      F.col("cov_crt").alias("COV_CRT"),
+      F.col("cov_kg").alias("COV_KG"),
+      F.col("cov_for__crt").alias("COV_FOR__CRT"),
+      F.col("cov_for_kg").alias("COV_FOR_KG"),
+      F.col("ord_kg").alias("ORD_KG"),
+      F.col("ord_crt").alias("ORD_CRT"),
+      F.col("process_flag").alias("PROCESS_FLAG"),
+      F.col("last_update_date").alias("LAST_UPDATE_DATE"))
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "ItemDetailId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - MAINCAT1
+  - SUBCAT1
+  - BRAND1
+  - NATION1
+gold_layer_output:
+  path: "dimensions/amf_item_follow_details_history/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ITEM_FOLLOW_DETAILS_HISTORY"
+primary_keys:
+  - ITEM_CODE
+  - ITEM_ID
+  - ITM_DEC
+  - ABCCLASS
+  - MAINCAT
+  - SUBCAT
+  - BRAND
+  - NATION
+  - ORG_ID
+  - BRANCH
+  - CAT_ID
+  - PROCESS_FLAG
+  - LAST_UPDATE_DATE

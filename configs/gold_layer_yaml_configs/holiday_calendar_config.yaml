@@ -2,11 +2,11 @@ target_type: "dim"
 scd_2_applicable: false
 
 sources:
-  holidaycalendar: "silver: delta_tables/holidaycalendar/"
+  main: "silver: delta_tables/holidaycalendar/"
 
 transformation:
   steps:
-    - 'df["final"] = df["holidaycalendar"].select(
+    - 'df["final"] = df["main"].select(
           "Holiday",
           "Year",
           "StartDate",

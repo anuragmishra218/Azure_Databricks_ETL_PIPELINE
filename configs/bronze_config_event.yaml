@@ -72,17 +72,16 @@ sources:
     target_config:
       mode: append
       path: "outbound/delta_tables/amf_skucategorization"
-  promo_calendar:
+  promocalendar:
     source_config:
-      path: "inbound/promocalendar/"
+      path: "inbound/promo_calendar"
       source_type: file
       format: xlsx
       options: 
-        sheet_name: "PromoCalendarWeekly"
-        is_promo: True
+        sheet_name: 0
     target_config:
       mode: overwrite
-      path: "outbound/delta_tables/amf_promo_calendar"
+      path: "outbound/delta_tables/promo_calendar"
   promo_feature:
     source_config:
       path: "inbound/promofeature"

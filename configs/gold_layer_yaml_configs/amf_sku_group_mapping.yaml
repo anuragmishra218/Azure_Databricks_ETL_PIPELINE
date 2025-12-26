@@ -1,0 +1,36 @@
+target_type: "dim"
+scd_2_applicable: True
+sources:
+  main: "silver: delta_tables/amf_sku_subid_mapping/"
+transformation:
+  steps:
+    - 'df["sku_subid_mapping"] = df["main"].dropDuplicates(["item_code"])'
+    -  'df["final"] = df["sku_subid_mapping"].select(
+        F.col("item_code").alias("ItemCode"),
+        F.col("sub_id").alias("SubId"),
+        F.col("substitutecode").alias("SubstituteCode"),
+        F.col("itemdesc").alias("ItemDesc"),
+        F.col("origin").alias("Origin"),
+        F.col("substitutesparent").alias("SubstitutesParent")
+    )'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "SKUSubID"
+hash_column_details:
+  name: "HashValue"
+  columns:
+    - SubId
+    - SubstituteCode
+    - ItemDesc
+    - Origin
+    - SubstitutesParent
+gold_layer_output:
+  path: "dimensions/amf_sku_subid_mapping/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "DimSKUSubIdMapping"
+primary_keys:
+  - ItemCode
+  

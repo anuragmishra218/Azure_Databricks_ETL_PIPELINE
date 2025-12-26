@@ -5,19 +5,31 @@ dim_skugroup_attributes: "gold: dimensions/amf_sku_group_attributes"
 dim_skug_segmentation: "gold: dimensions/sku_segmentation_final"
 dim_channelgroup: "gold: dimensions/dim_channelgroup"
 dim_forecast_override_reasoncode: "gold: dimensions/dim_forecast_override_reasoncode"
+fact_sales_monthly: "gold: facts/fact_sales_monthly"
 forecast_info: "dbo.ForecastInfo"
-run_date : "2025-08-01"
-prev_h1_end : "2026-07-01"
-history_cutoff : "2025-07-01"
 fact_table_name: "EDW.FactForecast"
 backup_table_path: "gold: facts/fact_forecast_backup"
-forecast_kpi_function: "dbo.fn_Forecast_KPIs_Current(NULL)"
-target_table: "EDW.FactForecastKPIsCurrent_Stage"
+forecast_kpi_function: "dbo.fn_Load_SKU_FA_Current_12M(NULL)"
+target_table: "EDW.vw_FactSKUGroupFACurrent_Upsert"
 primary_keys:
   - FirstDateOfMonth
   - WarehouseId
   - SKUGroupId
   - ChannelGroupId
+exclude_patterns:
+  - CHICKEN BRAZILIAN
+exclude_skus:
+  - "CHWWNORU004"
+  - "BEEF TENDERLOIN"
+  - "POTATO 9*9 DARI 4*2.5 KG"
+  - "CHWWNORU003"
+  - "AU LIVER"
+  - "MOZARILLA CHEESE SHREDED DARI 4*1 KG / 900GM"
+  - "CSMSPNSA002"
+  - "CHPTNORU001"
+  - "WHOLE CHICKEN BRAZILIAN 1100"
+  - "WHOLE CHICKEN BRAZILIAN 1000"
+  - "CHWWDRSA013"
 decimal_cols:
   - SalesPerWeight
   - ActualDemand

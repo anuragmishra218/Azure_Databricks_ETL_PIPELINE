@@ -1,0 +1,9 @@
+forecast: "silver: model_forecast/customer_breakdown"
+dim_skugroup_attributes: "gold: dimensions/amf_sku_group_attributes"
+fact_table_name: "EDW.FactForecastCustomerNumber"
+backup_table_path: "gold: facts/fact_forecast_cust_num"
+
+
+      
+
+

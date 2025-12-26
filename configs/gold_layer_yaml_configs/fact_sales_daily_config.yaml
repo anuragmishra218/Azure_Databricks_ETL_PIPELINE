@@ -1,0 +1,93 @@
+target_type: "fact"
+scd_2_applicable: False
+sources:
+  main: "silver: delta_tables/amf_daily_sales_alix/"
+transformation:
+  steps:
+    - 'df["final"] = (df["main"].withColumnRenamed("org_id", "OrgId")
+      .withColumnRenamed("org_name", "Branch")
+      .withColumnRenamed("intdate", "IntDate")
+      .withColumnRenamed("order_date", "OrderDate")
+      .withColumnRenamed("h_id", "HId")
+      .withColumnRenamed("order_number", "OrderNumber")
+      .withColumnRenamed("short_name", "ShortName")
+      .withColumnRenamed("account_number", "AccountNumber")
+      .withColumnRenamed("cust_reg_num", "CustRegNum")
+      .withColumnRenamed("ordered_item", "OrderedItem")
+      .withColumnRenamed("description", "DescriptionAr")
+      .withColumnRenamed("cls_name", "Class")
+      .withColumnRenamed("brand", "Brand")
+      .withColumnRenamed("main_cat", "MainCat")
+      .withColumnRenamed("major_cat", "MajorCat")
+      .withColumnRenamed("minor_cat", "MinorCat")
+      .withColumnRenamed("maj_minor_order", "MajMinorOrder")
+      .withColumnRenamed("major_cat_order", "MajorCatOrder")
+      .withColumnRenamed("sales_q", "SalesCrt")
+      .withColumnRenamed("sales_w", "SalesKg")
+      .withColumnRenamed("sales_a", "SalesAmount")
+      .withColumnRenamed("sample_q", "SampleCrt")
+      .withColumnRenamed("sample_w", "SampleKg")
+      .withColumnRenamed("return_q", "ReturnCrt")
+      .withColumnRenamed("return_w", "ReturnKg")
+      .withColumnRenamed("return_a", "RAmount")
+      .withColumnRenamed("net_qty", "NetQ")
+      .withColumnRenamed("net_wgt", "NetW")
+      .withColumnRenamed("net_amount", "NetA")
+      .withColumnRenamed("party_name", "PartyName")
+      .withColumnRenamed("subinventory", "Subinventory")
+      .withColumnRenamed("bill_to", "BillTo")
+      .withColumnRenamed("tax_value", "TaxValue")
+      .withColumnRenamed("tax_rate", "TaxRate")
+      .withColumnRenamed("after_tax", "AfterTax")
+      .withColumnRenamed("lineid", "LineId")
+      .withColumnRenamed("created_on", "CreatedOn")
+      .withColumnRenamed("last_update_date", "LastUpdateDate")
+      .withColumnRenamed("process_flag", "ProcessFlag")
+      .withColumnRenamed("order_type", "OrderType")
+      .withColumnRenamed("list_price", "ListPrice")
+      .withColumnRenamed("selling_price", "SellingPrice")
+      .withColumnRenamed("price_diff", "PriceDiff")
+      .withColumnRenamed("last_update_datetime", "LastUpdateDateTime"))'
+    - 'df["final"] = df["final"].withColumn("CreatedOn", F.current_timestamp())'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "DailySalesId"
+hash_column_details:
+  name: "HashValue"
+  columns:        
+    - TaxValue
+    - TaxRate
+    - AfterTax
+    - ProcessFlag
+    - ListPrice
+    - SellingPrice
+gold_layer_output:
+  path: "facts/AMF_FACT_SALES_DAILY/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "EDW"
+  table_name: "AMF_FACT_SALES_DAILY"
+primary_keys:
+  - OrgId
+  - HId
+  - LineId
+  - Class
+  - Branch
+  - DescriptionAr
+  - IntDate
+  - OrderDate
+  - OrderNumber
+  - ShortName
+  - AccountNumber
+  - CustRegNum
+  - OrderedItem
+  - Brand
+  - MainCat
+  - MajorCat
+  - MinorCat
+  - MajMinorOrder
+  - MajorCatOrder
+  - PartyName
+  - Subinventory
+  - BillTo
+  - OrderType

@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_cls_stock_alix: "bronze: outbound/delta_tables/amf_cls_stock_alix/"
+  main: "bronze: outbound/delta_tables/amf_cls_stock_alix/"
 transformation:
   steps:
-    - df["final"] = df["amf_cls_stock_alix"].select(
+    - df["final"] = df["main"].select(
         F.col("item_id").alias("ITEM_ID"),
         F.col("item_code").alias("ITEM_CODE"),
         F.col("item_name").alias("ITEM_NAME"),
@@ -22,23 +22,21 @@ id_column: "CLSStockAlixId"
 hash_column_details:
   name: "HashValue"
   columns:
-  - ITEM_ID
   - ITEM_CODE
   - ITEM_NAME
   - MRP_NO
-  - ORG_ID
   - ORG_CODE
   - QTY_CRT
   - QTY_KG
   - INTMONTH
   - INYEAR
-  - DATE1
 gold_layer_output:
   path: "dimensions/amf_cls_stock_alix/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_AMF_CLS_STOCK_ALIX"
 primary_keys:
   - ITEM_ID
   - ORG_ID
+  - DATE1

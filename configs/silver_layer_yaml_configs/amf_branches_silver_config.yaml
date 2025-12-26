@@ -2,7 +2,7 @@ input:
   path: "outbound/delta_tables/amf_branches"
 output:
   path: "delta_tables/amf_branches"
-  mode: "overwrite"
+  mode: "append"
 incremental_column: "created_on"
 schema:
   warehousename: string

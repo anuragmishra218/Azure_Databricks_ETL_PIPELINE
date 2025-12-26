@@ -1,0 +1,39 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  promodata: "bronze: outbound/promodatabusiness"
+transformation:
+  steps:
+    - 'df["final"] = df["promodata"].select(
+      F.col("week").alias("Week"),
+      F.col("sku").alias("SKU"),
+      F.col("customer").alias("Customer"),
+      F.col("branch").alias("Branch"),
+      F.col("plannedpromovolumecrt").alias("PlannedPromoVolumeCRT"),
+      F.col("actualpromoselloutvolumecrt").alias("ActualPromoSelloutVolumeCRT"),
+      F.col("listedpricesar").alias("ListedPriceSAR"),
+      F.col("promosellinamountsar").alias("PromoSellInAmountSAR"),
+      F.col("discountonsellin").alias("Discount"),
+      F.col("shelfavgsellingpricelast2monthssar").alias("ShelfAVGSellingPricelast2monthsSAR"),
+      F.col("shelfpromosellingpricesar").alias("ShelfPromoSellingPriceSAR"))'
+  final_result_dataframe: "final"
+id_column: "PromoId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - PlannedPromoVolumeCRT
+  - ActualPromoSelloutVolumeCRT
+  - ListedPriceSAR
+gold_layer_output:
+  path: "dimensions/amf_promodata_business"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "PromoCalenderBusiness"
+primary_keys:
+  - SKU
+  - Week
+  - Customer
+  - Branch
+

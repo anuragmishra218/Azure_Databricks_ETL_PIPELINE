@@ -1,0 +1,11 @@
+sources:
+  healthy_kingdom:
+    source_config:
+      path: "inbound"
+      source_type: file
+      format: xlsx
+      options: 
+        sheet_name: 0
+    target_config:
+      mode: overwrite
+      path: "outbound/healthykingdom"

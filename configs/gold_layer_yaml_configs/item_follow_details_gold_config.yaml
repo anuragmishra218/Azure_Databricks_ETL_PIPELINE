@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_item_follow_details: "silver: delta_tables/amf_item_follow_details/"
+  main: "silver: delta_tables/amf_item_follow_details/"
 transformation:
   steps:
-    - df["final"] = df["amf_item_follow_details"].select(
+    - df["final"] = df["main"].select(
       F.col("item_id").alias("ITEM_ID"),
       F.col("itm_dec").alias("ITM_DEC"),
       F.col("item_code").alias("ITEM_CODE"),
@@ -52,6 +52,8 @@ transformation:
       F.col("cov_kg").alias("COV_KG"),
       F.col("cov_for__crt").alias("COV_FOR__CRT"),
       F.col("cov_for_kg").alias("COV_FOR_KG"),
+      F.col("ord_kg").alias("ORD_KG"),
+      F.col("ord_crt").alias("ORD_CRT"),
       F.col("process_flag").alias("PROCESS_FLAG"),
       F.col("last_update_date").alias("LAST_UPDATE_DATE"))
   final_result_dataframe: "final"
@@ -62,7 +64,6 @@ hash_column_details:
   columns:
   - ITEM_ID
   - ITM_DEC
-  - ITEM_CODE
   - ABCCLASS
   - BRCLASS
   - MAINCAT
@@ -76,44 +77,13 @@ hash_column_details:
   - ORG_ID
   - BRANCH
   - CAT_ID
-  - ONHAND_KG
-  - AGLITY_KG
-  - DAM_KG
-  - PHY_KG
-  - PHY_CRT
-  - ONSEA_KG
-  - ONROAD_KG
-  - YARD_KG
-  - PORT_KG
-  - PLAN_KG
-  - PLAN_CRT
-  - ONHAND_CRT
-  - AGLITY_CRT
-  - DAM_CRT
-  - FOR_QTY
-  - FOR_SQTY
-  - ONSEA_CRT
-  - ONROAD_CRT
-  - YARD_CRT
-  - PORT_CRT
-  - BRANCH_CRT
-  - BRANCH_KG
-  - SALEQTY_CRT
-  - SALESQTY_KG
-  - AVGQTY_CRT
-  - AVGQTY_KG
-  - KINGDOM
-  - COV_CRT
-  - COV_KG
-  - COV_FOR__CRT
-  - COV_FOR_KG
   - PROCESS_FLAG
-  - LAST_UPDATE_DATE
 gold_layer_output:
   path: "dimensions/amf_item_follow_details/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_ITEM_FOLLOW_DETAILS"
 primary_keys:
-  - ItemDetailId
+  - ITEM_CODE
+  - LAST_UPDATE_DATE

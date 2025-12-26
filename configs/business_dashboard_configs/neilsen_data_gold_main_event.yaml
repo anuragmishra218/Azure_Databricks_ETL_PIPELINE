@@ -1,0 +1,5 @@
+sources:
+  # neilsendata:
+  #   source_gold_config_path: "configs/business_dashboard_configs/nielsondata_gold_config.yaml"
+  neilsendatamat:
+    source_gold_config_path: "configs/business_dashboard_configs/nielsondata_mat_gold_config.yaml"

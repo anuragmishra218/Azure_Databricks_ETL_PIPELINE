@@ -5,10 +5,9 @@ output:
   mode: "append"
 incremental_column: "created_on"
 schema:
-  inventory_item_id: float
+  inventory_item_id: int
   item_number: string
   description: string
-  arabic_description: string
   abcclass: string
   brclass: string
   maincate1: string
@@ -25,22 +24,36 @@ schema:
   primary_uom: string
   secondary_uom: string
   uom3: string
-  conversion_kgpercrt: float
-  conversion_crtperkg: float
-  conversion3_pcspercrt: float
-  conversion4_kgperpcs: float
-  inventory_item_status_code: string
+  conversion_kgpercrt: double
+  conversion_crtperkg: double
+  conversion3_pcspercrt: int
+  conversion4_kgperpcs: long
   status_code: string
   item_type: string
   creation_date: timestamp
   last_update_date: timestamp
-  created_on: date
+  category_code: int
+  category: string
+  temperature_code: int
+  temperature: string
+  product_line_code: int
+  product_line: string
+  cut_format_code: int
+  cut_format: string
+  country_of_origin: string
+  supplier: string
+  brand_code: int
+  brand: string
+  product_type_code: int
+  product_type: string
+  created_on: timestamp
 transformations:
-  - "df = df.withColumn('creation_date', F.to_timestamp('creation_date'))"
-  - "df = df.withColumn('last_update_date', F.to_timestamp('last_update_date'))"
-  - "df = df.withColumn('created_on', F.to_date('created_on'))"
+  - "df = df.withColumn('created_on', F.to_timestamp('created_on'))"
   - 'df = trim_cols(df)'
 dq_checks:
   not_null:
     - inventory_item_id
     - item_number
+    - description
+    - maincate1
+    - maincate2

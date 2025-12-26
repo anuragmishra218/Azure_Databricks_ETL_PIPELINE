@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  amf_otif_data: "silver: delta_tables/amf_otif_data/"
+  main: "silver: delta_tables/amf_otif_data/"
 transformation:
   steps:
-    - df["final"] = df["amf_otif_data"].select(
+    - df["final"] = df["main"].select(
       F.col("po_id").alias("PO_ID"),
       F.col("v_id").alias("V_ID"),
       F.col("v_name").alias("V_NAME"),
@@ -34,12 +34,7 @@ id_column: "OtifId"
 hash_column_details:
   name: "HashValue"
   columns:
-  - PO_ID
-  - V_ID
-  - V_NAME
-  - PO_LINE_NO
   - PO_DATE
-  - PO_SKU_ID
   - PO_QTY_KG
   - PO_QTY_CR
   - PO_ETA
@@ -56,12 +51,16 @@ hash_column_details:
   - ON_TIME_STATUS
   - IN_FULL
   - IN_FULL_STATUS
-  - LAST_UPDATE_DATE
 gold_layer_output:
   path: "dimensions/amf_otif_data/"
-  mode: "append"
+  mode: "overwrite"
 data_warehouse_output:
   schema_name: "Reports"
   table_name: "XX_AMF_OTIF"
 primary_keys:
-  - OtifId
+  - PO_ID
+  - V_ID
+  - V_NAME
+  - PO_LINE_NO
+  - PO_SKU_ID
+  - LAST_UPDATE_DATE

@@ -1,0 +1,3 @@
+sources:
+  inventorytargets:
+    source_gold_config_path: "configs/business_dashboard_configs/inventorytargets_gold_config.yaml"

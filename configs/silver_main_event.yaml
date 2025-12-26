@@ -7,7 +7,7 @@ sources:
     source_silver_config_path: "configs/silver_layer_yaml_configs/amf_dimdate_silver_config.yaml"
   reasoncodes:
     source_silver_config_path: "configs/silver_layer_yaml_configs/amf_reasoncodes_silver_config.yaml"
-  promo_calendar:
+  promocalendar:
     source_silver_config_path: "configs/silver_layer_yaml_configs/amf_promocalendar_silver_config.yaml"
   holidaycalendar:
     source_silver_config_path: "configs/silver_layer_yaml_configs/amf_holiday_calendar_config.yaml"

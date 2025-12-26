@@ -1,0 +1,8 @@
+oracle_targets:
+  AMF_SALES_BUDGET_FT:
+    source_type: "table"
+    is_query: true
+    query: "SELECT * FROM EDW.vw_Forecast_Formatted"
+    target_table_name: "XXMNJ.XXALM_FORECAST_STG"
+    target_write_mode: "append"
+    target_log_table: "EDW.WriteBackLogs"

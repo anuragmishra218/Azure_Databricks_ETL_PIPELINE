@@ -1,0 +1,13 @@
+sources:
+  supplier_list:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_supplier_list_silver_config.yaml"
+  customer_list:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_customer_list_silver_config.yaml"
+  cust_lookup:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_cust_lookup_silver_config.yaml"
+  onhand_sum_expiry:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_onhand_sum_expiry_silver_config.yaml"
+  item_pipeline:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_item_pipeline_silver_config.yaml"
+  amf_itemmaster_oracle:
+    source_silver_config_path: "configs/silver_layer_yaml_configs/amf_itemmaster_oracle_silver_view_config.yaml"

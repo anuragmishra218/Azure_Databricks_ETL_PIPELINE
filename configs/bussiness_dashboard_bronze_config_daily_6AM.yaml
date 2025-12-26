@@ -1,0 +1,72 @@
+sources:
+  amf_daily_sales_alix:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "XX_ALIX.AMF_DAILY_SALES_ALIX"
+      history_column: "LAST_UPDATE_DATE"
+      lower_bound: 1
+      upper_bound: 50_000_000
+      num_partitions: 16
+      partition_column: "H_ID"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_daily_sales_alix"
+      options:
+        mergeSchema: "true"
+  backorder_list:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "apps.XX_AMF_BACKORDER_LIST"
+      history_column: "DEL_LAST_UPDATE_DATE"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_backorder_list"
+      options:
+        mergeSchema: "true"
+  item_follow_details:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "XXMNJ.XX_ITEM_FOLLOW_DETAILS_ALIX_T"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_item_follow_details"
+      options:
+        mergeSchema: "true"
+  cls_stock_alix:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "XXMNJ.XX_AMF_CLS_STOCK_ALIX"
+      history_column: "DATE1"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_cls_stock_alix"
+      options:
+        mergeSchema: "true"
+  otif_data:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_AMF_OTIF"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_otif_data"
+      options:
+        mergeSchema: "true"
+  onhand_pallet_ut_t:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_AMF_ALIX_ONHAND_PALLET_UT_T"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_onhand_pallet_ut_t"
+      options:
+        mergeSchema: "true"
+

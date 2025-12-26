@@ -1,0 +1,15 @@
+sources:
+  amf_daily_sales_daily:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/amf_daily_sales_daily_config.yaml"
+  fact_sales_daily:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/fact_sales_daily_config.yaml"
+  item_follow_details:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/item_follow_details_gold_config.yaml"
+  otif:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/otif_gold_config.yaml"
+  cls_stock_alix:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/cls_stock_alix_gold_config.yaml"
+  amf_onhand_pallet_ut_t:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/amf_onhand_pallet_ut_t_gold_config.yaml"
+  backorder_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/backorder_list_gold_config.yaml"

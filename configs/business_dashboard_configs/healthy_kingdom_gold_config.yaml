@@ -1,0 +1,29 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  healthykingdom: "bronze: outbound/healthykingdom"
+transformation:
+  steps:
+    - 'df["final"] = df["healthykingdom"].select(
+      F.col("sku").alias("SKU"),
+      F.col("description").alias("Description"),
+      F.col("healthykindomstock").alias("HealthyKindomStock"),
+      F.col("healthykindomoptimum").alias("HealthyKindomoptimum"))'
+  final_result_dataframe: "final"
+id_column: "HealthyKingdomId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - Description
+  - HealthyKindomStock
+  - HealthyKindomoptimum
+gold_layer_output:
+  path: "dimensions/amf_healthykingdom"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "HealthyKingdom"
+primary_keys:
+  - SKU
+

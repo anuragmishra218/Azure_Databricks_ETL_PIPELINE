@@ -1,6 +1,12 @@
 sources:
   weather_forecast:
-    source_gold_config_path: "configs/gold_layer_yaml_configs/weather_forecast_config.yaml"
+    source_gold_config_path: "configs/gold_layer_yaml_configs/weather_forecast_config.yaml"  
+  fact_sales_monthly:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/fact_sales_monthly_config.yaml"
+  fact_sales_monthly_cust_num:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/fact_sales_monthly_cust_num_config.yaml"
+  dim_skugroup_prices:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/dim_skugroup_prices_config.yaml"
   sku_group_attribute:
     source_gold_config_path: "configs/gold_layer_yaml_configs/dim_skugroup_attributes_config.yaml"
   sku_segmentation_final:

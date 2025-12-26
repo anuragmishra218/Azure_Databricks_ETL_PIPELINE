@@ -1,0 +1,67 @@
+sources:
+  item_master_oracle:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_AMF_ITEM_MASTER_V"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_itemmaster_oracle"
+      options:
+        mergeSchema: "true"
+  supplier_list:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "apps.XX_AMF_SUPPLIER_LIST"
+      history_column: "SUP_SITE_LAST_UPDATE_DATE" 
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_supplier_list"
+      options:
+        mergeSchema: "true"
+  customer_list:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "apps.XX_AMF_CUSTOMER_LIST"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_customer_list"
+      options:
+        mergeSchema: "true"
+  cust_lookup:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "apps.XX_AMF_CUST_LOOKUP"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_cust_lookup"
+      options:
+        mergeSchema: "true"
+  onhand_sum_expiry:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_ONHAND_SUMM_EXPIRY_ROW"
+      history_column: "UPDATE_DATE"
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_onhand_sum_expiry"
+      options:
+        mergeSchema: "true"
+  item_pipeline:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_ITEM_PIPELINE_ROW"
+      history_column: "UPDATE_DATE"
+    target_config:
+      mode: overwrite
+      path: "outbound/delta_tables/amf_item_pipeline"
+      options:
+        mergeSchema: "true"

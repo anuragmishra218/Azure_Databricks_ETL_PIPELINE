@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  dimdate_silver: "silver: delta_tables/amf_dimdate/"
+  main: "silver: delta_tables/amf_dimdate/"
 transformation:
   steps:
-    - 'df["final"] = df["dimdate_silver"].select(
+    - 'df["final"] = df["main"].select(
           F.col("date").alias("Date"),
           F.col("dayofweek").alias("DayOfWeek"),
           F.col("dayname").alias("DayName"),

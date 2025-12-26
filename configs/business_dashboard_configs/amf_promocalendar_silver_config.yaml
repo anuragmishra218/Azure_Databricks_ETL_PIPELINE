@@ -1,0 +1,28 @@
+input:
+  path: "outbound/promocalendarforecast"
+output:
+  path: "delta_tables/promo_calendar_forecast"
+  mode: "append"
+incremental_column: "created_on"
+schema:
+  week: string
+  sku: string
+  customer: string
+  branch: string
+  plannedpromovolumecrt: double 
+  actualpromoselloutvolumecrt: double
+  listedpricesar: double
+  promosellinamountsar: double
+  discountonsellin: double
+  shelfavgsellingpricelast2monthssar: double
+  shelfpromosellingpricesar: double
+  created_on: timestamp
+transformations:
+  - "df = df.withColumn('created_on', F.current_timestamp())"
+dq_checks:
+  not_null:
+    - week
+    - sku
+    - customer
+    - branch
+

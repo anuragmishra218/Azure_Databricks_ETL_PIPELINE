@@ -1,129 +1,4 @@
 sources:
-  amf_daily_sales_alix:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "XX_ALIX.AMF_DAILY_SALES_ALIX"
-      history_column: "LAST_UPDATE_DATE"
-      lower_bound: 1
-      upper_bound: 50_000_000
-      num_partitions: 16
-      partition_column: "H_ID"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_daily_sales_alix"
-      options:
-        mergeSchema: "true"
-  supplier_list:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "apps.XX_AMF_SUPPLIER_LIST"
-      history_column: "SUP_SITE_LAST_UPDATE_DATE" 
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_supplier_list"
-      options:
-        mergeSchema: "true"
-  customer_list:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "apps.XX_AMF_CUSTOMER_LIST"
-      history_column: "LAST_UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_customer_list"
-      options:
-        mergeSchema: "true"
-  cust_lookup:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "apps.XX_AMF_CUST_LOOKUP"
-      history_column: "LAST_UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_cust_lookup"
-      options:
-        mergeSchema: "true"
-  onhand_sum_expiry:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "APPS.XX_ONHAND_SUMM_EXPIRY_ROW"
-      history_column: "UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_onhand_sum_expiry"
-      options:
-        mergeSchema: "true"
-  item_pipeline:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "APPS.XX_ITEM_PIPELINE_ROW"
-      history_column: "UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_item_pipeline"
-      options:
-        mergeSchema: "true"
-  item_follow_details:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "XXMNJ.XX_ITEM_FOLLOW_DETAILS_ALIX_T"
-      history_column: "LAST_UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_item_follow_details"
-      options:
-        mergeSchema: "true"
-  item_master_oracle:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "APPS.XX_AMF_ITEM_MASTER_V"
-      history_column: "LAST_UPDATE_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_itemmaster_oracle"
-      options:
-        mergeSchema: "true"
-  backorder_list:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "apps.XX_AMF_BACKORDER_LIST"
-      history_column: "REQUEST_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_backorder_list"
-      options:
-        mergeSchema: "true"
-  cls_stock_alix:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "XXMNJ.XX_AMF_CLS_STOCK_ALIX"
-      history_column: "DATE1"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_cls_stock_alix"
-      options:
-        mergeSchema: "true"
-  otif_data:
-    source_config:
-      source_type: db
-      format: oracle
-      table_name: "APPS.XX_AMF_OTIF"
-      history_column: "PO_DATE"
-    target_config:
-      mode: append
-      path: "outbound/delta_tables/amf_otif_data"
-      options:
-        mergeSchema: "true"
   cpi_data:
     source_config:
       source_type: api
@@ -133,6 +8,41 @@ sources:
     target_config:
       mode: overwrite
       path: "outbound/delta_tables/amf_cpi_data"
-
-
+  item_pipeline_snap:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_ITEM_PIPELINE_ROW"
+      history_column: "UPDATE_DATE"
+      is_snapshot: true
+    target_config:
+      mode: append
+      snapshot_column: "UPDATE_DATE"
+      path: "outbound/delta_tables/amf_item_pipeline_snap"
+      options:
+        mergeSchema: "true"
+  onhand_sum_expiry_snap:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "APPS.XX_ONHAND_SUMM_EXPIRY_ROW"
+      history_column: "UPDATE_DATE"
+      is_snapshot: true
+    target_config:
+      mode: append
+      snapshot_column: "UPDATE_DATE"
+      path: "outbound/delta_tables/amf_onhand_sum_expiry_snap"
+      options:
+        mergeSchema: "true"
+  item_follow_details_history:
+    source_config:
+      source_type: db
+      format: oracle
+      table_name: "XXMNJ.XX_ITEM_FOLLOW_DETAILS_ALIX_T"
+      history_column: "LAST_UPDATE_DATE"
+    target_config:
+      mode: append
+      path: "outbound/delta_tables/amf_item_follow_details_history"
+      options:
+        mergeSchema: "true"
 

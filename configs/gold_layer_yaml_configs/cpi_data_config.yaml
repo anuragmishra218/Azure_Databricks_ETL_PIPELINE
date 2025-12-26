@@ -1,10 +1,10 @@
 target_type: "dim"
 scd_2_applicable: false
 sources:
-  cpi_data: "bronze: /outbound/delta_tables/amf_cpi_data/"
+  main: "bronze: /outbound/delta_tables/amf_cpi_data/"
 transformation:
   steps:
-    - 'df["final"] = df["cpi_data"].withColumnRenamed("date","Date")'
+    - 'df["final"] = df["main"].withColumnRenamed("date","Date")'
     - 'df["final"] = df["final"].withColumnRenamed("cpi_ma3", "CPI_MA3")'
     - 'df["final"] = df["final"].withColumnRenamed("cpi_ets", "CPI_ETS")'
     - 'df["final"] = df["final"].withColumnRenamed("created_on", "CreatedOn")'

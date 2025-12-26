@@ -1,0 +1,43 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  budgetdata: "bronze: outbound/budgetdata"
+transformation:
+  steps:
+    - 'df["final"] = df["budgetdata"].select(
+      F.col("yr").alias("YR"),
+      F.col("month").alias("Month"),
+      F.col("newbl").alias("NewBl"),
+      F.col("dep").alias("Dep"),
+      F.col("sku").alias("SKU"),
+      F.col("item").alias("Item"),
+      F.col("netqty").alias("NetQty"),
+      F.col("netwgt").alias("NetWgt"),
+      F.col("ton").alias("Ton"),
+      F.col("unitprice").alias("UnitPrice"),
+      F.col("budgetamount").alias("BudgetAmount"))'
+  final_result_dataframe: "final"
+id_column: "BudgetDataId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - YR
+  - Month
+  - NewBl
+  - Dep
+  - Item
+  - NetQty
+  - NetWgt
+  - Ton
+  - UnitPrice
+  - BudgetAmount
+gold_layer_output:
+  path: "dimensions/amf_budgetdata"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "BudgetData"
+primary_keys:
+  - SKU
+

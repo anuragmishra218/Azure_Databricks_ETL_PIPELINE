@@ -1,0 +1,47 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: true
+sources:
+  nielsondata: "bronze: outbound/delta_tables/nielsendata"
+transformation:
+  steps:
+    - 'df["final"] = unpivot_df(df=df["nielsondata"],keep_columns=["category","type","brand","mat2ya","matya","matty","market","data","ytd","totals"],exploded_col_name="Attributes")'
+    - 'df["final"] = df["final"].select(
+      F.col("category").alias("Category"),
+      F.col("type").alias("Type"),
+      F.col("brand").alias("Brand"),
+      F.col("mat2ya").alias("Mat2ya"),
+      F.col("matya").alias("Matya"),
+      F.col("matty").alias("Matty"),
+      F.col("market").alias("Market"),
+      F.col("data").alias("Data"),
+      F.col("ytd").alias("YTD"),
+      F.col("totals").alias("Totals"),
+      "Attributes")'
+    - 'df["final"] = df["final"].select("ITEM_ID", "ITM_DEC", "ITEM_CODE", "SKUGroup", "SKUGroupId", "Location", "MAINCAT", "MAINCAT1", "SUBCAT", "SUBCAT1", "BRAND", "BRAND1", "NATION", "NATION1","SalesWgt", "SalesQtyCarton", "UPDATE_DATE", "UPDATE_DATETIME")'
+  final_result_dataframe: "final"
+id_column: "ItemSOCId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - MAINCAT
+  - MAINCAT1
+  - SUBCAT
+  - SUBCAT1
+  - BRAND
+  - BRAND1
+  - NATION
+  - NATION1
+gold_layer_output:
+  path: "dimensions/amf_item_pipeline_SOC"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_ITEM_PIPELINE_SOC"
+primary_keys:
+  - ITEM_CODE
+  - SKUGroup
+  - UPDATE_DATE
+
+
+

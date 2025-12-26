@@ -1,0 +1,30 @@
+target_type: "dim"
+scd_2_applicable: false
+is_snapshot: false
+sources:
+  inventorytargets: "bronze: outbound/inventorytargets"
+transformation:
+  steps:
+    - 'df["final"] = df["inventorytargets"].select(
+      F.col("skugroup").alias("SKUGroup"),
+      F.col("safetystock").alias("SafetyStock"),
+      F.col("reorderpoint").alias("ReorderPoint"),
+      F.col("avgkingdomstock").alias("AvgKingdomStock"),
+      F.col("targetpipeline").alias("TargetPipeline"))'
+  final_result_dataframe: "final"
+id_column: "InventoryTargetsId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - SafetyStock
+  - ReorderPoint
+  - AvgKingdomStock
+  - TargetPipeline
+gold_layer_output:
+  path: "dimensions/inventorytargets"
+  mode: "overwrite"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "InventoryTargets"
+primary_keys:
+  - SKUGroup

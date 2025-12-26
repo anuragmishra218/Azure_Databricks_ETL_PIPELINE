@@ -1,0 +1,148 @@
+target_type: "dim"
+scd_2_applicable: false
+sources:
+  main: "silver: delta_tables/amf_onhand_pallet_ut_t/"
+transformation:
+  steps:
+    - df["final"] = df["main"].select(
+      F.col("last_update_date").alias("LAST_UPDATE_DATE"),
+      F.col("main_category").alias("MAIN_CATEGORY"),
+      F.col("ruh_capacity").alias("RUH_CAPACITY"),
+      F.col("ruh_on_hand").alias("RUH_ON_HAND"),
+      F.col("ruh_on_hand_ton").alias("RUH_ON_HAND_TON"),
+      F.col("ruh_free_per_pallet").alias("RUH_FREE_PER_PALLET"),
+      F.col("ruh_on_hand_os").alias("RUH_ON_HAND_OS"),
+      F.col("jed_capacity").alias("JED_CAPACITY"),
+      F.col("jed_on_hand").alias("JED_ON_HAND"),
+      F.col("jed_on_hand_ton").alias("JED_ON_HAND_TON"),
+      F.col("jed_free_per_pallet").alias("JED_FREE_PER_PALLET"),
+      F.col("jed_on_hand_os").alias("JED_ON_HAND_OS"),
+      F.col("mak_capacity").alias("MAK_CAPACITY"),
+      F.col("mak_on_hand").alias("MAK_ON_HAND"),
+      F.col("mak_on_hand_ton").alias("MAK_ON_HAND_TON"),
+      F.col("mak_free_per_pallet").alias("MAK_FREE_PER_PALLET"),
+      F.col("mak_on_hand_os").alias("MAK_ON_HAND_OS"),
+      F.col("dmm_capacity").alias("DMM_CAPACITY"),
+      F.col("dmm_on_hand").alias("DMM_ON_HAND"),
+      F.col("dmm_on_hand_ton").alias("DMM_ON_HAND_TON"),
+      F.col("dmm_free_per_pallet").alias("DMM_FREE_PER_PALLET"),
+      F.col("dmm_on_hand_os").alias("DMM_ON_HAND_OS"),
+      F.col("qas_capacity").alias("QAS_CAPACITY"),
+      F.col("qas_on_hand").alias("QAS_ON_HAND"),
+      F.col("qas_on_hand_ton").alias("QAS_ON_HAND_TON"),
+      F.col("qas_free_per_pallet").alias("QAS_FREE_PER_PALLET"),
+      F.col("qas_on_hand_os").alias("QAS_ON_HAND_OS"),
+      F.col("kha_capacity").alias("KHA_CAPACITY"),
+      F.col("kha_on_hand").alias("KHA_ON_HAND"),
+      F.col("kha_on_hand_ton").alias("KHA_ON_HAND_TON"),
+      F.col("kha_free_per_pallet").alias("KHA_FREE_PER_PALLET"),
+      F.col("kha_on_hand_os").alias("KHA_ON_HAND_OS"),
+      F.col("mad_capacity").alias("MAD_CAPACITY"),
+      F.col("mad_on_hand").alias("MAD_ON_HAND"),
+      F.col("mad_on_hand_ton").alias("MAD_ON_HAND_TON"),
+      F.col("mad_free_per_pallet").alias("MAD_FREE_PER_PALLET"),
+      F.col("mad_on_hand_os").alias("MAD_ON_HAND_OS"),
+      F.col("tab_capacity").alias("TAB_CAPACITY"),
+      F.col("tab_on_hand").alias("TAB_ON_HAND"),
+      F.col("tab_on_hand_ton").alias("TAB_ON_HAND_TON"),
+      F.col("tab_free_per_pallet").alias("TAB_FREE_PER_PALLET"),
+      F.col("tab_on_hand_os").alias("TAB_ON_HAND_OS"),
+      F.col("ahsa_capacity").alias("AHSA_CAPACITY"),
+      F.col("ahsa_on_hand").alias("AHSA_ON_HAND"),
+      F.col("ahsa_on_hand_ton").alias("AHSA_ON_HAND_TON"),
+      F.col("ahsa_free_per_pallet").alias("AHSA_FREE_PER_PALLET"),
+      F.col("ahsa_on_hand_os").alias("AHSA_ON_HAND_OS"),
+      F.col("hai_capacity").alias("HAI_CAPACITY"),
+      F.col("hai_on_hand").alias("HAI_ON_HAND"),
+      F.col("hai_on_hand_ton").alias("HAI_ON_HAND_TON"),
+      F.col("hai_free_per_pallet").alias("HAI_FREE_PER_PALLET"),
+      F.col("hai_on_hand_os").alias("HAI_ON_HAND_OS"),
+      F.col("sak_capacity").alias("SAK_CAPACITY"),
+      F.col("sak_on_hand").alias("SAK_ON_HAND"),
+      F.col("sak_on_hand_ton").alias("SAK_ON_HAND_TON"),
+      F.col("sak_free_per_pallet").alias("SAK_FREE_PER_PALLET"),
+      F.col("sak_on_hand_os").alias("SAK_ON_HAND_OS"),
+      F.col("jiz_capacity").alias("JIZ_CAPACITY"),
+      F.col("jiz_on_hand").alias("JIZ_ON_HAND"),
+      F.col("jiz_on_hand_ton").alias("JIZ_ON_HAND_TON"),
+      F.col("jiz_free_per_pallet").alias("JIZ_FREE_PER_PALLET"),
+      F.col("jiz_on_hand_os").alias("JIZ_ON_HAND_OS"),
+      F.col("space_rent_to_ton").alias("SPACE_RENT_TO_TON"),
+      F.col("created_on").alias("CREATED_ON"))
+    - 'df["final"] = df["final"].withColumn("rn", F.row_number().over(Window.partitionBy("MAIN_CATEGORY").orderBy(F.col("LAST_UPDATE_DATE").desc()))).filter(F.col("rn") == 1).drop("rn")'
+  final_result_dataframe: "final"
+incremental_column: "created_on"
+id_column: "OnHandPalletId"
+hash_column_details:
+  name: "HashValue"
+  columns:
+  - RUH_CAPACITY
+  - RUH_ON_HAND
+  - RUH_ON_HAND_TON
+  - RUH_FREE_PER_PALLET
+  - RUH_ON_HAND_OS
+  - JED_CAPACITY
+  - JED_ON_HAND
+  - JED_ON_HAND_TON
+  - JED_FREE_PER_PALLET
+  - JED_ON_HAND_OS
+  - MAK_CAPACITY
+  - MAK_ON_HAND
+  - MAK_ON_HAND_TON
+  - MAK_FREE_PER_PALLET
+  - MAK_ON_HAND_OS
+  - DMM_CAPACITY
+  - DMM_ON_HAND
+  - DMM_ON_HAND_TON
+  - DMM_FREE_PER_PALLET
+  - DMM_ON_HAND_OS
+  - QAS_CAPACITY
+  - QAS_ON_HAND
+  - QAS_ON_HAND_TON
+  - QAS_FREE_PER_PALLET
+  - QAS_ON_HAND_OS
+  - KHA_CAPACITY
+  - KHA_ON_HAND
+  - KHA_ON_HAND_TON
+  - KHA_FREE_PER_PALLET
+  - KHA_ON_HAND_OS
+  - MAD_CAPACITY
+  - MAD_ON_HAND
+  - MAD_ON_HAND_TON
+  - MAD_FREE_PER_PALLET
+  - MAD_ON_HAND_OS
+  - TAB_CAPACITY
+  - TAB_ON_HAND
+  - TAB_ON_HAND_TON
+  - TAB_FREE_PER_PALLET
+  - TAB_ON_HAND_OS
+  - AHSA_CAPACITY
+  - AHSA_ON_HAND
+  - AHSA_ON_HAND_TON
+  - AHSA_FREE_PER_PALLET
+  - AHSA_ON_HAND_OS
+  - HAI_CAPACITY
+  - HAI_ON_HAND
+  - HAI_ON_HAND_TON
+  - HAI_FREE_PER_PALLET
+  - HAI_ON_HAND_OS
+  - SAK_CAPACITY
+  - SAK_ON_HAND
+  - SAK_ON_HAND_TON
+  - SAK_FREE_PER_PALLET
+  - SAK_ON_HAND_OS
+  - JIZ_CAPACITY
+  - JIZ_ON_HAND
+  - JIZ_ON_HAND_TON
+  - JIZ_FREE_PER_PALLET
+  - JIZ_ON_HAND_OS
+  - SPACE_RENT_TO_TON
+gold_layer_output:
+  path: "dimensions/amf_onhand_pallet_ut_t/"
+  mode: "append"
+data_warehouse_output:
+  schema_name: "Reports"
+  table_name: "XX_AMF_ALIX_ONHAND_PALLET_UT"
+primary_keys:
+  - LAST_UPDATE_DATE
+  - MAIN_CATEGORY

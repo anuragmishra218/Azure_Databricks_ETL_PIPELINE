@@ -1,0 +1,12 @@
+sources:
+  customer_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/customer_list_gold_config.yaml"
+  supplier_list:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/supplier_list_gold_config.yaml"
+  onhand_sum_expiry:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/onhand_sum_expiry_config.yaml"
+  item_pipeline_row:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/item_pipeline_row_config.yaml"
+  cust_lookup:
+    source_gold_config_path: "configs/gold_layer_yaml_configs/cust_lookup_gold_config.yaml"
+    

@@ -1,0 +1,25 @@
+sources:
+  nielsen_data:
+    source_config:
+      path: "inbound"
+      source_type: file
+      format: xlsx
+      options:
+        sheet_name: 0
+        is_nielson: true
+        date_column_name: "attribute_date"
+        value_column_name: "value"
+        fixed_columns:
+          - "CATEGORY"
+          - "TYPE"
+          - "BRAND"
+          - "MAT_2YA"
+          - "MAT_YA"
+          - "MAT_TY"
+          - "MARKET"
+          - "DATA"
+          - "YTD"
+          - "TOTALS"
+    target_config:
+      mode: overwrite
+      path: "outbound/nielsendata"

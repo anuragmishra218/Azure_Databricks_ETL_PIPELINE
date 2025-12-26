@@ -2,12 +2,19 @@ target_type: "dim"
 scd_2_applicable: false
 
 sources:
-  promo_calendar: "silver: delta_tables/amf_promo_calendar/"
+  main: "silver: delta_tables/amf_promo_calendar/"
   dim_product: "gold: dimensions/dim_product/"
   dim_sku_group: "gold: dimensions/dim_skugroup/"
 
 transformation:
   steps:
+    - 'df["promo_calendar"] = (df["main"].withColumn("majorcategory_tmp", F.coalesce(F.col("majorcategory"), F.lit("Unknown"))).withColumn("minorcategory_tmp", F.coalesce(F.col("minorcategory"), F.lit("Unknown"))).withColumn("discount_tmp", F.coalesce(F.col("discount"), F.lit(0))))'
+    - 'df["retailer"] = (df["promo_calendar"].filter(F.col("objecttype") == "Retailer").select("fiscalweek", "weekstartdate", "weekenddate", "itemcode", "descriptionenglish", F.col("majorcategory_tmp").alias("majorcategory"), F.col("minorcategory_tmp").alias("minorcategory"), F.col("discount_tmp").alias("discount"), F.col("object").alias("retailer"), F.col("forecastedsalesqty").alias("retailerforecastedsalesqty")))'
+    - 'df["branch"] = (df["promo_calendar"].filter(F.col("objecttype") == "Branch").select("fiscalweek", "weekstartdate", "weekenddate", "itemcode", "descriptionenglish", F.col("majorcategory_tmp").alias("majorcategory"), F.col("minorcategory_tmp").alias("minorcategory"), F.col("discount_tmp").alias("discount"), F.col("object").alias("branch"), F.col("forecastedsalesqty").alias("branchforecastedsalesqty")))'
+    - 'df["joined"] = df["retailer"].join(df["branch"], ["fiscalweek", "weekstartdate", "weekenddate", "itemcode", "descriptionenglish", "majorcategory", "minorcategory", "discount"], "full")'
+    - 'df["joined"] = df["joined"].dropDuplicates()'
+    - 'df["promo_calendar"] = (df["joined"].withColumn("majorcategory", F.when(F.col("majorcategory") == "Unknown", None).otherwise(F.col("majorcategory"))).withColumn("minorcategory", F.when(F.col("minorcategory") == "Unknown", None).otherwise(F.col("minorcategory"))))'
+    - 'df["promo_calendar"] = (df["promo_calendar"].withColumn("retailerforecastedsalesqty", F.coalesce(F.col("retailerforecastedsalesqty"), F.lit(0))).withColumn("branchforecastedsalesqty", F.coalesce(F.col("branchforecastedsalesqty"), F.lit(0))))'
     - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("fiscalweek", "FiscalWeek")'
     - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("weekstartdate", "WeekStartDate")'
     - 'df["promo_calendar"] = df["promo_calendar"].withColumnRenamed("weekenddate", "WeekEndDate")'
